@@ -3,7 +3,7 @@
 //! 结果列表的各行是 [`Notices::history`] 中的下标，较新的在前。选中后执行该提示的按钮；
 //! 没有按钮时复制消息。打开列表即清除状态栏上错过提示的提醒。
 
-use std::time::Instant;
+use crate::Instant;
 
 use winc_i18n::t;
 

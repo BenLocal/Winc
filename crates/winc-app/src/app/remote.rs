@@ -1467,8 +1467,8 @@ Host -oProxyCommand=x a;b
         );
 
         // shell 集成脚本在连接之后写到那台主机上，只有用户本人可以读；shell 随后列出。
-        let deadline = std::time::Instant::now() + std::time::Duration::from_secs(10);
-        while shell_pending(&target) && std::time::Instant::now() < deadline {
+        let deadline = crate::Instant::now() + std::time::Duration::from_secs(10);
+        while shell_pending(&target) && crate::Instant::now() < deadline {
             std::thread::sleep(std::time::Duration::from_millis(20));
         }
         assert!(shell_ready(&target));

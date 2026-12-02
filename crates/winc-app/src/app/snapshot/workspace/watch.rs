@@ -92,9 +92,9 @@ fn outside_changes_reach_the_tree_the_index_and_open_files() {
     assert!(app.notices.is_empty(), "{:?}", app.notices.text());
 
     // ⌘P 的文件表在后台更新：测试中没有事件循环，需要等待更新完成后手动取回。
-    let deadline = std::time::Instant::now() + Duration::from_secs(10);
+    let deadline = crate::Instant::now() + Duration::from_secs(10);
     while !app.overlays.picker.index.is_ready() || app.overlays.picker.index.len() == indexed {
-        assert!(std::time::Instant::now() < deadline, "⌘P 的文件表没改好");
+        assert!(crate::Instant::now() < deadline, "⌘P 的文件表没改好");
         std::thread::sleep(Duration::from_millis(5));
         app.picker_indexed();
     }
@@ -112,7 +112,7 @@ fn outside_changes_reach_the_tree_the_index_and_open_files() {
     app.apply_changes(changes(&dir, &["new.rs"]));
     assert!(!tree_names(&app).contains(&"new.rs".to_owned()));
     while !app.overlays.picker.index.is_ready() || app.overlays.picker.index.len() != indexed {
-        assert!(std::time::Instant::now() < deadline, "⌘P 的文件表没改好");
+        assert!(crate::Instant::now() < deadline, "⌘P 的文件表没改好");
         std::thread::sleep(Duration::from_millis(5));
         app.picker_indexed();
     }
@@ -126,7 +126,7 @@ fn changes_are_handled_together_a_moment_after_the_first() {
     let mut app = app_with(&dir, false);
     // 测试中没有事件循环，不监视目录；但仍可验证收到通知与到期处理的时序。
     assert!(app.disk.watcher.is_none());
-    let now = std::time::Instant::now();
+    let now = crate::Instant::now();
     app.files_changed();
     let due = app.disk.changes_due.unwrap();
     assert!(due > now);
@@ -199,7 +199,7 @@ fn files_made_here_reach_quick_open_without_walking_again() {
     assert!(dir.join("docs/guide/intro.md").is_file());
 
     // 后台只更新新增的目录与文件（测试中没有事件循环，需要手动取回结果）。
-    let deadline = std::time::Instant::now() + Duration::from_secs(10);
+    let deadline = crate::Instant::now() + Duration::from_secs(10);
     while app
         .overlays
         .picker
@@ -207,7 +207,7 @@ fn files_made_here_reach_quick_open_without_walking_again() {
         .position_of(&dir.join("docs/guide/intro.md"))
         .is_none()
     {
-        assert!(std::time::Instant::now() < deadline, "⌘P 的文件表没改好");
+        assert!(crate::Instant::now() < deadline, "⌘P 的文件表没改好");
         std::thread::sleep(Duration::from_millis(5));
         app.picker_indexed();
     }
@@ -588,7 +588,7 @@ fn git_status_rechecks_recover_missed_notifications() {
     };
     app.run_action(Action::ShowCommit);
     app.window.focused = true;
-    let now = std::time::Instant::now();
+    let now = crate::Instant::now();
     let due = app.git_status_tick(now).unwrap();
     let generation = app.git.generation;
     let path = root.join("missed.txt");
@@ -643,7 +643,7 @@ fn focus_rechecks_git_with_a_live_local_watcher() {
     assert!(app.git_watched());
     app.run_action(Action::ShowCommit);
     app.window.focused = true;
-    assert!(app.git_status_tick(std::time::Instant::now()).is_none());
+    assert!(app.git_status_tick(crate::Instant::now()).is_none());
     drop(app);
     let _ = std::fs::remove_dir_all(&root);
 }

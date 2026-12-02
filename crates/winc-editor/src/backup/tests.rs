@@ -124,7 +124,7 @@ fn unsaved_files_come_back_as_they_were() {
 /// 继承的描述符占用时等到它关闭。
 #[test]
 fn waiting_for_the_lock_is_only_for_descriptors_inherited_by_child_processes() {
-    use std::time::Instant;
+    use crate::Instant;
 
     let dir = scratch("lock-wait");
     let backups = Backups::new(&dir.join("backups"), Some(&dir));

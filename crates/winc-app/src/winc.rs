@@ -7,12 +7,12 @@
 
 mod theme_watch;
 
+use crate::Instant;
 use std::cell::{Cell, RefCell};
 use std::path::{Path, PathBuf};
 use std::rc::Rc;
 use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
 use std::sync::{Arc, Weak};
-use std::time::Instant;
 
 use cpui_render::FontSystem;
 use winit::application::ApplicationHandler;

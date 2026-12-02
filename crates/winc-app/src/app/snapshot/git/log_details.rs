@@ -60,7 +60,7 @@ fn refreshing_the_log_keeps_the_selection_and_its_details() {
             ..Default::default()
         });
     }
-    app.git.log.waiting = Some(std::time::Instant::now() + std::time::Duration::from_secs(5));
+    app.git.log.waiting = Some(crate::Instant::now() + std::time::Duration::from_secs(5));
     paint(&mut app);
     assert!(!copy(&app));
     app.git.log.waiting = None;
@@ -78,13 +78,13 @@ fn refreshing_the_log_keeps_the_selection_and_its_details() {
     assert_eq!(oid(&app), first);
 
     // 刚开始取详情时不写「正在读取」，超过等待时长还没返回才显示。
-    app.git.log.waiting = Some(std::time::Instant::now() + std::time::Duration::from_secs(5));
+    app.git.log.waiting = Some(crate::Instant::now() + std::time::Duration::from_secs(5));
     assert!(app.log_quiet());
-    app.git.log.waiting = Some(std::time::Instant::now());
+    app.git.log.waiting = Some(crate::Instant::now());
     assert!(!app.log_quiet());
     app.git.log.list_waiting = None;
     // 选中以后要查的所在分支也在这里到时：之后没有要等的。
-    let later = std::time::Instant::now() + std::time::Duration::from_secs(1);
+    let later = crate::Instant::now() + std::time::Duration::from_secs(1);
     assert_eq!(app.log_tick(later), None);
     assert_eq!(app.git.log.waiting, None);
     let _ = std::fs::remove_dir_all(&root);

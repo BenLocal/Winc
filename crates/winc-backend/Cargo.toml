@@ -12,6 +12,9 @@ homepage.workspace = true
 [target.'cfg(unix)'.dependencies]
 libc.workspace = true
 
+[target.'cfg(target_arch = "wasm32")'.dependencies]
+web-time = "1"
+
 # 服务进程在 Windows 主机上结束命令及其子进程（作业对象）、列出各个盘；保存时查询桌面目录。
 [target.'cfg(windows)'.dependencies]
 windows-sys = { workspace = true, features = [

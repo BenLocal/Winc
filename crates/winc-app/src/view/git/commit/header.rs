@@ -429,8 +429,8 @@ pub(super) fn draw_undo(
     let left = parts.branch.x;
     let row = Rect::new(left, more.y, more.right() - left, more.h);
     let size = app.fonts.ui_small;
-    let now = std::time::SystemTime::now()
-        .duration_since(std::time::UNIX_EPOCH)
+    let now = crate::SystemTime::now()
+        .duration_since(crate::UNIX_EPOCH)
         .map_or(0, |d| d.as_secs() as i64);
     let time = display_local(&last.local, last.time, now);
     let time_w = frame.measure(Font::ui(size), &time);

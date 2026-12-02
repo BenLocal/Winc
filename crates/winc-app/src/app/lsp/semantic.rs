@@ -1,9 +1,10 @@
 //! 语义标记的按需查询、后台换算和行内着色叠加。
 
+use crate::Instant;
 use std::cell::Cell;
 use std::ops::Range;
 use std::sync::Arc;
-use std::time::{Duration, Instant};
+use std::time::Duration;
 
 use ropey::Rope;
 use winc_core::text::MAX_LINE_CHARS;

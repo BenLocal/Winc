@@ -123,7 +123,7 @@ fn auto_save_writes_on_switching_tabs_and_leaving_the_window() {
 /// 正在询问要不要保存时不自动保存：否则选「不保存」之前修改已经写入磁盘。
 #[test]
 fn auto_save_waits_while_the_close_prompt_is_open() {
-    use std::time::Instant;
+    use crate::Instant;
     use winc_config::AutoSave;
     let dir = winc_config::files::canonicalize(sample_folder("auto-save-prompt")).unwrap();
     let mut app = app_with(&dir, false);
@@ -147,7 +147,8 @@ fn auto_save_waits_while_the_close_prompt_is_open() {
 /// 一秒后保存，再修改时重新计时，没有保存成功的文档不反复重试。
 #[test]
 fn auto_save_writes_when_the_editor_loses_focus_and_after_typing_stops() {
-    use std::time::{Duration, Instant};
+    use crate::Instant;
+    use std::time::Duration;
     use winc_config::AutoSave;
     let dir = winc_config::files::canonicalize(sample_folder("auto-save-focus")).unwrap();
     let mut app = app_with(&dir, false);

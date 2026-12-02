@@ -68,6 +68,11 @@ pub use workspace::watch::{Changes, Watcher};
 use std::borrow::Cow;
 use std::path::{Path, PathBuf};
 
+#[cfg(not(target_arch = "wasm32"))]
+pub(crate) use std::time::Instant;
+#[cfg(target_arch = "wasm32")]
+pub(crate) use web_time::Instant;
+
 /// 编辑器状态：打开的文档（每个对应一个标签）和工作区。
 pub struct Editor {
     /// 已打开的文档：前一段是前台窗格的标签，按标签栏中的顺序排列（见 [`Self::tabs`]）；其后是

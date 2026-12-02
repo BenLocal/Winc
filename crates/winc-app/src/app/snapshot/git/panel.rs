@@ -240,7 +240,7 @@ fn shoot_git_panel() {
             let (pill, _) = *(app.hits.status.iter()).find(|(_, i)| *i == item).unwrap();
             app.on_mouse_move(pill.x + 4.0, pill.y + 4.0);
             app.overlays.tooltip.since = Some(
-                std::time::Instant::now()
+                crate::Instant::now()
                     - crate::theme::TOOLTIP_DELAY
                     - crate::app::animation::TOOLTIP_FADE,
             );

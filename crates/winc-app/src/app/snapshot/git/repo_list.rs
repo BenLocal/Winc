@@ -1,6 +1,7 @@
 //! 仓库列表的测试：嵌套的仓库、手动添加、从列表中移除，以及附加目录中的仓库。
 
-use std::time::{Duration, Instant};
+use crate::Instant;
+use std::time::Duration;
 
 use crate::app::input::context_menu::{MenuCommand, MenuTarget};
 use crate::app::lifecycle::notice::NoticeKind;

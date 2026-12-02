@@ -139,6 +139,11 @@ impl Handle {
                 return std::os::unix::fs::FileExt::read_at(file, buf, offset);
                 #[cfg(windows)]
                 return std::os::windows::fs::FileExt::seek_read(file, buf, offset);
+                #[cfg(not(any(unix, windows)))]
+                {
+                    let _ = (file, buf, offset);
+                    Err(io::ErrorKind::Unsupported.into())
+                }
             }
             Source::Remote(target, path) => {
                 let len = u32::try_from(buf.len()).unwrap_or(u32::MAX);

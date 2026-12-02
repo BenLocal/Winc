@@ -3,7 +3,7 @@
 //! 补丁边读边截断：每个文件只保留开头一段，读满规定的文件数后终止 `git`。占用的内存只取决于
 //! [`PatchLimits`]，与改动的大小无关。
 
-use std::time::Instant;
+use crate::Instant;
 
 use super::*;
 

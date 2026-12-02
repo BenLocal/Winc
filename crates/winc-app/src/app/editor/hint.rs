@@ -4,7 +4,8 @@
 //! 气泡挂在文档中的位置上，随文档滚动；停留 [`HINT_DURATION`] 后淡出，按键、点击、滚动或
 //! 打开浮窗时立即淡出。
 
-use std::time::{Duration, Instant};
+use crate::Instant;
+use std::time::Duration;
 
 use winc_core::movement;
 use winc_editor::DocumentId;

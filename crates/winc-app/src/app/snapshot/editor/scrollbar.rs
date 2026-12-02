@@ -88,7 +88,7 @@ fn measure_minimap_jump() {
                 app.editor.active_mut().unwrap().scroll_line = app.max_scroll_line() * target;
                 let mut frames = Vec::new();
                 for _ in 0..12 {
-                    let started = std::time::Instant::now();
+                    let started = crate::Instant::now();
                     paint(&mut app);
                     frames.push(started.elapsed().as_millis());
                 }
@@ -115,7 +115,7 @@ fn measure_minimap() {
     let mut app = app_with(&path, false);
     let frames = 60;
     let run = |app: &mut App| {
-        let started = std::time::Instant::now();
+        let started = crate::Instant::now();
         for i in 0..frames {
             app.editor.active_mut().unwrap().scroll_line = (i * 500) as f64;
             paint(app);

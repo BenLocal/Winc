@@ -7,9 +7,10 @@
 //!
 //! 收起的符号按名字记录，已保存的文件按路径区分，状态随目录的现场（`Session::outline`）保存。
 
+use crate::Instant;
 use std::collections::{BTreeMap, HashMap, HashSet};
 use std::sync::mpsc::{self, Receiver, TryRecvError};
-use std::time::{Duration, Instant};
+use std::time::Duration;
 
 use winc_editor::DocumentId;
 use winc_editor::symbols::{self, Symbol};

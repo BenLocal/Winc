@@ -35,13 +35,13 @@ pub struct CatchUp {
 
 impl CatchUp {
     /// 返回本帧排版视口之外的块的截止时刻。
-    pub fn deadline(&self) -> std::time::Instant {
+    pub fn deadline(&self) -> crate::Instant {
         let default = if cfg!(test) {
             std::time::Duration::from_secs(3600)
         } else {
             super::laid::LAYOUT_BUDGET
         };
-        std::time::Instant::now() + self.budget.unwrap_or(default)
+        crate::Instant::now() + self.budget.unwrap_or(default)
     }
 }
 

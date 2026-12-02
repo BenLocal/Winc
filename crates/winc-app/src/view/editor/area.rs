@@ -111,8 +111,8 @@ pub(super) fn draw_text_area(app: &mut App, frame: &mut Frame<'_>, index: usize)
     let blame = (blame_w > 0.0).then(|| app.blame_of(id)).flatten();
     // 提交时间的范围：最旧的提交色条最淡，最新的最深。
     let ages = blame.as_deref().map(gutter::blame_ages);
-    let now = std::time::SystemTime::now()
-        .duration_since(std::time::UNIX_EPOCH)
+    let now = crate::SystemTime::now()
+        .duration_since(crate::UNIX_EPOCH)
         .map_or(0, |d| d.as_secs() as i64);
     // 当前行追溯：光标所在行的末尾写一行说明。
     let line_blame = app.inline_blame(now);

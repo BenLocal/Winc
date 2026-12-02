@@ -4,10 +4,11 @@
 //! 工具（`~/.cargo/bin`、版本管理器的目录）。在远端运行用户的工具之前，先向登录 shell 问出
 //! 它的 `PATH`；每台主机只问一次。
 
+use crate::Instant;
 use std::collections::HashMap;
 use std::path::{Path, PathBuf};
 use std::sync::{Mutex, PoisonError};
-use std::time::{Duration, Instant};
+use std::time::Duration;
 
 use winc_backend::Target;
 use winc_backend::remote::{self, Exec};

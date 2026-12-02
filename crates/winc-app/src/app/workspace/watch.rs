@@ -6,8 +6,9 @@
 //! 收到系统通知后立即唤醒界面，但等待 [`SETTLE`] 之后才处理：切换分支、解压、格式化整个
 //! 项目等操作产生的密集改动合并为一批，只更新一次。
 
+use crate::Instant;
 use std::sync::{PoisonError, mpsc};
-use std::time::{Duration, Instant};
+use std::time::Duration;
 
 use winc_editor::{
     Changes, DirListing, DiskChange, DiskRead, DiskSync, DiskTaken, EncodingRead, Watcher,

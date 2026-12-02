@@ -6,7 +6,7 @@
 //!
 //! 文件操作在 [`fs`] 中，上层代码经它访问文件，不直接调用 `std::fs`。
 
-#[cfg(any(windows, test))]
+#[cfg(any(not(unix), test))]
 mod escape;
 pub mod fs;
 pub mod host_path;

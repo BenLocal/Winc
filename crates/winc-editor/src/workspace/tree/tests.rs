@@ -306,7 +306,7 @@ mod measure {
         let rows = ws.rows().len();
         let last = rows - 201;
         assert_eq!(ws.rows()[last].name, "package-49");
-        let start = std::time::Instant::now();
+        let start = crate::Instant::now();
         for _ in 0..100 {
             ws.toggle(last);
         }

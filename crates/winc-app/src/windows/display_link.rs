@@ -4,9 +4,10 @@
 //! 请求重绘：这一帧在之后的合成中显示，相邻两帧的间隔跟随屏幕刷新。不使用计时器：计时器与刷新
 //! 不同步，部分刷新周期绘制两帧，部分周期没有新帧。线程平时等待，有动画时才运行。
 
+use crate::Instant;
 use std::sync::{Arc, Condvar, Mutex};
 use std::thread::JoinHandle;
-use std::time::{Duration, Instant};
+use std::time::Duration;
 
 use windows_sys::Win32::Graphics::Dwm::DwmFlush;
 

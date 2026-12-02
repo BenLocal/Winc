@@ -420,13 +420,10 @@ fn choose_in_branch_menu(app: &mut App, command: crate::app::MenuCommand) {
 ///
 /// 这些结果在后台线程上完成，机器繁忙时晚于测试的下一步。
 fn git_wait(app: &mut App, done: impl Fn(&App) -> bool) {
-    let deadline = std::time::Instant::now() + std::time::Duration::from_secs(10);
+    let deadline = crate::Instant::now() + std::time::Duration::from_secs(10);
     let mut wait_ms = 1;
     while !done(app) {
-        assert!(
-            std::time::Instant::now() < deadline,
-            "等待 Git 的后台结果超时"
-        );
+        assert!(crate::Instant::now() < deadline, "等待 Git 的后台结果超时");
         app.poll_git();
         app.poll_commit();
         app.poll_branch_ops();

@@ -1,8 +1,9 @@
 //! 命令行的输入条与交给应用执行的命令：历史、补全、寄存器的插入，文件与标签的命令、选项、
 //! 列表，以及配置中的映射。
 
+use crate::Instant;
 use std::path::{Path, PathBuf};
-use std::time::{Duration, Instant};
+use std::time::Duration;
 
 use winc_config::{RenderWhitespace, VimMapMode};
 use winc_core::{Lines, Selection};

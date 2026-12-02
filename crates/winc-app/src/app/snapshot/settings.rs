@@ -306,8 +306,8 @@ fn shoot_settings_motion() {
 #[test]
 #[ignore]
 fn measure_settings_motion() {
+    use crate::Instant;
     use crate::app::animation::{Clock, DIALOG_IN};
-    use std::time::Instant;
 
     let dir = search_folder("settings-motion-measure");
     let mut app = app_with(&dir, true);
@@ -491,7 +491,7 @@ fn the_start_page_shows_only_first_time_setup_until_it_is_finished() {
 
 #[test]
 fn the_window_frame_is_noted_once_resizing_settles() {
-    use std::time::Instant;
+    use crate::Instant;
 
     use crate::app::lifecycle::placement::FRAME_SETTLE;
 

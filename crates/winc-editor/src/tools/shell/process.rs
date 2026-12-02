@@ -1,6 +1,7 @@
 //! 运行外部程序：写入标准输入，同时收集标准输出和标准错误；超时或取消时连同它启动的子进程
 //! 一起终止。
 
+use crate::Instant;
 use std::io::{self, Read, Write};
 use std::path::Path;
 use std::process::{Child, Command, ExitStatus, Stdio};
@@ -8,7 +9,7 @@ use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::mpsc;
 use std::sync::{Arc, Mutex, PoisonError};
 use std::thread;
-use std::time::{Duration, Instant};
+use std::time::Duration;
 
 use winc_i18n::t;
 
@@ -393,14 +394,26 @@ fn run_remote(
         Err(e) if e.kind() == io::ErrorKind::FileTooLarge => return Err(RunError::TooLarge),
         Err(e) => return Err(RunError::Spawn(e)),
     };
-    Ok(Output {
-        status: exit_status(output.code),
-        stdout: output.stdout,
-        stderr: output.stderr,
-    })
+    #[cfg(any(unix, windows))]
+    {
+        Ok(Output {
+            status: exit_status(output.code),
+            stdout: output.stdout,
+            stderr: output.stderr,
+        })
+    }
+    #[cfg(not(any(unix, windows)))]
+    {
+        let _ = output;
+        Err(RunError::Spawn(io::Error::new(
+            io::ErrorKind::Unsupported,
+            "std::process::Output is unsupported on this target",
+        )))
+    }
 }
 
 /// 把远端命令的退出码换成本机的退出状态；被信号结束（没有退出码）时是一个表示失败的状态。
+#[cfg(any(unix, windows))]
 fn exit_status(code: Option<i32>) -> ExitStatus {
     #[cfg(unix)]
     {

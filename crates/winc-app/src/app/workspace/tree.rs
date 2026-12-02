@@ -1031,7 +1031,7 @@ pub struct TreeState {
     pub(crate) labels: crate::app::workspace::tree_label::TreeLabels,
     /// 文件树中连续键入的字符与最后一次键入的时刻，用于跳到名称以这些字符开头的行
     /// （`App::on_key_tree`）。
-    pub(crate) typed: Option<(String, std::time::Instant)>,
+    pub(crate) typed: Option<(String, crate::Instant)>,
     /// 目录展开、收起的动画。
     pub(crate) motion: Option<TreeMotion>,
     /// 在文件树中按住的项；拖动该项可移动到其他目录。

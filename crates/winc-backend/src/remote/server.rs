@@ -14,7 +14,11 @@ use std::process::{Command, Stdio};
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Condvar, Mutex, MutexGuard, PoisonError, mpsc};
 use std::thread;
-use std::time::{Duration, Instant};
+use std::time::Duration;
+#[cfg(not(target_arch = "wasm32"))]
+use std::time::Instant;
+#[cfg(target_arch = "wasm32")]
+use web_time::Instant;
 
 use super::wire::{self, Frame, Reader, Writer, kind};
 use crate::host_path::{self, Wire};
@@ -706,15 +710,20 @@ fn symlink(target: &[u8], link: &Path) -> io::Result<()> {
             std::os::windows::fs::symlink_file(target, link)
         }
     }
+    #[cfg(not(any(unix, windows)))]
+    {
+        let _ = (target, link);
+        Err(io::ErrorKind::Unsupported.into())
+    }
 }
 
-/// 返回 Windows 主机的根 `/` 之下的各个盘（名字如 `C:`）；Unix 主机上没有这一层，返回空。
+/// 返回 Windows 主机的根 `/` 之下的各个盘（名字如 `C:`）；非 Windows 主机上没有这一层，返回空。
 fn drives() -> Vec<(std::ffi::OsString, crate::fs::Kind)> {
     #[cfg(windows)]
     return tree::drive_letters()
         .map(|letter| (format!("{letter}:").into(), crate::fs::Kind::Dir))
         .collect();
-    #[cfg(unix)]
+    #[cfg(not(windows))]
     return Vec::new();
 }
 

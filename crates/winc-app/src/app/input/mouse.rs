@@ -11,7 +11,7 @@ mod text_drag;
 
 use target::*;
 
-use std::time::Instant;
+use crate::Instant;
 
 use winit::event::{MouseButton, MouseScrollDelta, TouchPhase};
 use winit::window::CursorIcon;

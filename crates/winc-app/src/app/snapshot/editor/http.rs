@@ -63,8 +63,8 @@ fn the_gutter_button_sends_the_request_and_shows_the_response() {
     assert_eq!(app.status_text().as_deref(), Some("正在发送请求…"));
 
     // 测试中没有事件循环：反复取结果，直到响应标签页出现。
-    let deadline = std::time::Instant::now() + std::time::Duration::from_secs(20);
-    while app.http_busy() && std::time::Instant::now() < deadline {
+    let deadline = crate::Instant::now() + std::time::Duration::from_secs(20);
+    while app.http_busy() && crate::Instant::now() < deadline {
         std::thread::sleep(std::time::Duration::from_millis(20));
         app.poll_http();
     }

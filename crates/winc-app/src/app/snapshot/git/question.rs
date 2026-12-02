@@ -387,10 +387,10 @@ fn a_remote_login_password_is_remembered_only_when_chosen_and_connected() {
     assert_eq!(answers.try_recv().unwrap(), "s3cret");
     app.settle_remote_password(target, true);
     assert!(!app.remote_password_kept());
-    let deadline = std::time::Instant::now() + std::time::Duration::from_secs(5);
+    let deadline = crate::Instant::now() + std::time::Duration::from_secs(5);
     let saved = loop {
         let saved = crate::credentials::find_ssh(target);
-        if saved.is_some() || std::time::Instant::now() > deadline {
+        if saved.is_some() || crate::Instant::now() > deadline {
             break saved;
         }
         std::thread::sleep(std::time::Duration::from_millis(5));

@@ -8,7 +8,7 @@ use std::process::{Command, Output, Stdio};
 use winc_i18n::t;
 
 /// 构造运行 `program` 的命令。
-#[cfg(unix)]
+#[cfg(not(windows))]
 pub(crate) fn command(program: &str) -> Command {
     Command::new(program)
 }

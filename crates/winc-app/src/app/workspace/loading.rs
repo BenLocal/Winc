@@ -7,9 +7,10 @@
 //! 因为多数文件在两帧以内读完，界面上没有可见的停顿。之后要执行的动作先记下来，读好后由
 //! [`App::when_loaded`] 执行。
 
+use crate::Instant;
 use std::collections::HashMap;
 use std::sync::mpsc;
-use std::time::{Duration, Instant};
+use std::time::Duration;
 
 use winc_editor::{LoadedFile, ReadProgress};
 

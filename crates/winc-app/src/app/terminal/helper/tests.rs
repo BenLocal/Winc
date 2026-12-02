@@ -1,9 +1,10 @@
 //! 辅助进程交互的测试：接上假的辅助进程、读回发出去的消息。
 
 use super::*;
+use crate::Instant;
 use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicU16, Ordering};
-use std::time::{Duration, Instant};
+use std::time::Duration;
 
 use winc_pty::protocol::Decoder;
 

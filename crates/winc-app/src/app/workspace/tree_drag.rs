@@ -3,8 +3,9 @@
 //!
 //! 从系统文件管理器等来源、从另一个窗口拖入窗口的文件和目录见 `file_drop.rs`。
 
+use crate::Instant;
 use std::path::{Path, PathBuf};
-use std::time::{Duration, Instant};
+use std::time::Duration;
 
 use winc_editor::{EntryKind, Workspace};
 use winc_i18n::t;

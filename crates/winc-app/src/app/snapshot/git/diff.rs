@@ -137,7 +137,7 @@ fn shoot_git_diff() {
             .0;
         app.on_mouse_move(revert.x + 4.0, revert.y + 4.0);
         app.overlays.tooltip.since = Some(
-            std::time::Instant::now()
+            crate::Instant::now()
                 - crate::theme::TOOLTIP_DELAY
                 - crate::app::animation::TOOLTIP_FADE,
         );
@@ -552,7 +552,7 @@ fn diffs_follow_the_file_and_skip_binaries_and_stale_previews() {
 #[test]
 #[ignore]
 fn measure_diff_scroll() {
-    use std::time::Instant;
+    use crate::Instant;
     let dir = search_folder("git-diff-measure");
     let text: String = (0..3000)
         .map(|i| format!("    let value_{i} = compute(value_{i}, \"text {i}\");\n"))

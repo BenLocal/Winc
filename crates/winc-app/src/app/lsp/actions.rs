@@ -1,6 +1,7 @@
 //! 光标停留处的快速修复及其菜单。
 
-use std::time::{Duration, Instant};
+use crate::Instant;
+use std::time::Duration;
 
 use winc_core::Selection;
 use winc_lsp::{CodeAction, InteractiveRequest, Range, Request, ServerCommand};

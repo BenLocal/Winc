@@ -116,8 +116,8 @@ fn detect_shells(target: &Target) {
         exec = exec.arg(path);
     }
     let home = winc_backend::virtual_path(target, b"/");
-    let deadline = std::time::Instant::now() + SHELLS_TIMEOUT;
-    let output = remote::exec(&home, &exec, &|| std::time::Instant::now() >= deadline);
+    let deadline = crate::Instant::now() + SHELLS_TIMEOUT;
+    let output = remote::exec(&home, &exec, &|| crate::Instant::now() >= deadline);
     let found = output.ok().map_or_else(Vec::new, |output| {
         crate::app::terminal::shells::remote_shells(&String::from_utf8_lossy(&output.stdout))
     });
@@ -132,8 +132,8 @@ fn detect_windows_shells(target: &Target) {
     use std::collections::{HashMap, HashSet};
 
     let home = winc_backend::virtual_path(target, b"/");
-    let deadline = std::time::Instant::now() + SHELLS_TIMEOUT;
-    let stop = || std::time::Instant::now() >= deadline;
+    let deadline = crate::Instant::now() + SHELLS_TIMEOUT;
+    let stop = || crate::Instant::now() >= deadline;
     let ask = |exec: &Exec| {
         let output = remote::exec(&home, exec, &stop).ok()?;
         (output.code == Some(0)).then(|| String::from_utf8_lossy(&output.stdout).into_owned())
@@ -176,8 +176,8 @@ fn install_shell_scripts(target: &Target) {
         exec = exec.arg(name).arg(content.as_ref());
     }
     let home = winc_backend::virtual_path(target, b"/");
-    let deadline = std::time::Instant::now() + SHELLS_TIMEOUT;
-    let written = remote::exec(&home, &exec, &|| std::time::Instant::now() >= deadline)
+    let deadline = crate::Instant::now() + SHELLS_TIMEOUT;
+    let written = remote::exec(&home, &exec, &|| crate::Instant::now() >= deadline)
         .is_ok_and(|output| output.code == Some(0));
     let mut ready = SHELL_READY.lock().unwrap_or_else(PoisonError::into_inner);
     ready.retain(|known| known != target);

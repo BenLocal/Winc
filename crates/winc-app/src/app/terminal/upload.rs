@@ -9,7 +9,9 @@
 
 use std::io;
 use std::path::{Path, PathBuf};
-use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
+use std::time::{Duration, SystemTime, UNIX_EPOCH};
+
+use crate::Instant;
 
 use winc_backend::Target;
 use winc_backend::remote::{self, Exec};

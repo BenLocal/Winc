@@ -4,10 +4,11 @@
 //! 进行，结果按版本号增量更新到列表。替换前先在 [`ReplacePreview`] 中确认，再改写文件或已打开
 //! 的文档。
 
+use crate::Instant;
 use std::collections::HashSet;
 use std::path::{Path, PathBuf};
 use std::sync::mpsc;
-use std::time::{Duration, Instant};
+use std::time::Duration;
 
 use cpui_render::Rect;
 use winc_core::text::line_slice;

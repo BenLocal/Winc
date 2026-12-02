@@ -41,19 +41,19 @@ impl ClipImage {
 #[derive(Default)]
 pub(crate) struct Clipboard {
     /// 系统剪贴板，首次使用时才初始化。
-    #[cfg(not(test))]
+    #[cfg(all(not(test), not(target_arch = "wasm32")))]
     system: Option<arboard::Clipboard>,
-    /// 测试中代替系统剪贴板的文本。
-    #[cfg(test)]
+    /// 测试与 WASM 中代替系统剪贴板的文本。
+    #[cfg(any(test, target_arch = "wasm32"))]
     pub copied: Option<String>,
-    /// 测试中代替系统剪贴板的文件列表。
-    #[cfg(test)]
+    /// 测试与 WASM 中代替系统剪贴板的文件列表。
+    #[cfg(any(test, target_arch = "wasm32"))]
     pub copied_files: Vec<PathBuf>,
-    /// 测试中代替系统剪贴板的 HTML。
-    #[cfg(test)]
+    /// 测试与 WASM 中代替系统剪贴板的 HTML。
+    #[cfg(any(test, target_arch = "wasm32"))]
     pub copied_html: Option<String>,
-    /// 测试中代替系统剪贴板的图片（PNG）。
-    #[cfg(test)]
+    /// 测试与 WASM 中代替系统剪贴板的图片（PNG）。
+    #[cfg(any(test, target_arch = "wasm32"))]
     pub copied_image: Option<Vec<u8>>,
     /// 测试中代替 PRIMARY 选区的文本。
     #[cfg(test)]
@@ -107,12 +107,12 @@ impl ImageTicket {
             return ImageWrite::Stale;
         }
         let (width, height) = (pixels.width as usize, pixels.height as usize);
-        #[cfg(any(test, target_os = "macos"))]
+        #[cfg(any(test, target_os = "macos", target_arch = "wasm32"))]
         {
             winc_editor::paste::encode_png(width, height, &pixels.rgba)
                 .map_or(ImageWrite::Failed, ImageWrite::Png)
         }
-        #[cfg(not(any(test, target_os = "macos")))]
+        #[cfg(not(any(test, target_os = "macos", target_arch = "wasm32")))]
         {
             // 序号只在交给 arboard 之前核对：arboard 编码 PNG 期间（耗时与像素数成正比）复制的
             // 内容仍可能被图片覆盖。
@@ -147,7 +147,7 @@ impl Clipboard {
     /// Linux 上剪贴板的内容由进程内最后一个 arboard 实例提供：先创建本窗口的实例，后台线程中
     /// 的实例用完释放后内容仍然保留。
     pub(in crate::app) fn image_ticket(&mut self) -> ImageTicket {
-        #[cfg(not(test))]
+        #[cfg(all(not(test), not(target_arch = "wasm32")))]
         self.system();
         let at = self.writes.fetch_add(1, Ordering::AcqRel) + 1;
         let writes = Arc::clone(&self.writes);
@@ -161,7 +161,10 @@ impl Clipboard {
 
     /// 按序号为 `at` 的凭据把 PNG 图片 `png` 写入剪贴板，替换其中的文本和文件；凭据发出之后
     /// 又有写入时不写入。返回是否写入了。
-    #[cfg_attr(not(any(test, target_os = "macos")), allow(dead_code))]
+    #[cfg_attr(
+        not(any(test, target_os = "macos", target_arch = "wasm32")),
+        allow(dead_code)
+    )]
     pub(in crate::app) fn set_png(&mut self, png: Vec<u8>, at: u64) -> bool {
         if !self.is_current(at) {
             return false;
@@ -171,7 +174,7 @@ impl Clipboard {
             return false;
         }
         self.whole_line = None;
-        #[cfg(test)]
+        #[cfg(any(test, target_arch = "wasm32"))]
         {
             self.copied = None;
             self.copied_html = None;
@@ -183,7 +186,7 @@ impl Clipboard {
         {
             crate::macos::set_pasteboard_png(&png)
         }
-        #[cfg(all(not(test), not(target_os = "macos")))]
+        #[cfg(all(not(test), not(target_os = "macos"), not(target_arch = "wasm32")))]
         {
             let _ = png;
             false
@@ -197,11 +200,11 @@ impl Clipboard {
 
     /// 返回剪贴板中的文本；没有文本或无法访问系统剪贴板时返回 `None`。
     pub(in crate::app) fn text(&mut self) -> Option<String> {
-        #[cfg(test)]
+        #[cfg(any(test, target_arch = "wasm32"))]
         {
             self.copied.clone()
         }
-        #[cfg(not(test))]
+        #[cfg(all(not(test), not(target_arch = "wasm32")))]
         {
             self.system()?.get_text().ok()
         }
@@ -209,11 +212,11 @@ impl Clipboard {
 
     /// 返回剪贴板中的 HTML；没有时返回 `None`。
     pub(in crate::app) fn html(&mut self) -> Option<String> {
-        #[cfg(test)]
+        #[cfg(any(test, target_arch = "wasm32"))]
         {
             self.copied_html.clone()
         }
-        #[cfg(not(test))]
+        #[cfg(all(not(test), not(target_arch = "wasm32")))]
         {
             self.system()?.get().html().ok()
         }
@@ -229,7 +232,7 @@ impl Clipboard {
         }
         self.wrote();
         self.whole_line = whole_line.then(|| text.clone());
-        #[cfg(test)]
+        #[cfg(any(test, target_arch = "wasm32"))]
         {
             self.copied = Some(text);
             self.copied_html = None;
@@ -237,7 +240,7 @@ impl Clipboard {
             self.copied_image = None;
             true
         }
-        #[cfg(not(test))]
+        #[cfg(all(not(test), not(target_arch = "wasm32")))]
         {
             self.system()
                 .is_some_and(|system| system.set_text(text).is_ok())
@@ -253,11 +256,11 @@ impl Clipboard {
 
     /// 返回剪贴板中的文件（从系统文件管理器或文件树中复制的）；没有时为空。
     pub(in crate::app) fn files(&mut self) -> Vec<PathBuf> {
-        #[cfg(test)]
+        #[cfg(any(test, target_arch = "wasm32"))]
         {
             self.copied_files.clone()
         }
-        #[cfg(not(test))]
+        #[cfg(all(not(test), not(target_arch = "wasm32")))]
         {
             self.system()
                 .and_then(|system| system.get().file_list().ok())
@@ -277,7 +280,7 @@ impl Clipboard {
         }
         self.wrote();
         self.whole_line = None;
-        #[cfg(test)]
+        #[cfg(any(test, target_arch = "wasm32"))]
         {
             // 与系统剪贴板一样放不下远端的文件（见上）：写入失败，原有内容不变。
             if paths.iter().any(|path| winc_backend::is_remote(path)) {
@@ -288,7 +291,7 @@ impl Clipboard {
             self.copied_files = paths.to_vec();
             true
         }
-        #[cfg(not(test))]
+        #[cfg(all(not(test), not(target_arch = "wasm32")))]
         {
             self.system()
                 .is_some_and(|system| system.set().file_list(paths).is_ok())
@@ -328,7 +331,7 @@ impl Clipboard {
     /// macOS 上直接取出剪贴板中的 PNG（只有 TIFF 时由系统转换）；其他平台上 arboard 给出 RGBA
     /// 像素。
     pub(in crate::app) fn image(&mut self) -> Option<ClipImage> {
-        #[cfg(test)]
+        #[cfg(any(test, target_arch = "wasm32"))]
         {
             self.copied_image.clone().map(ClipImage::Png)
         }
@@ -336,7 +339,7 @@ impl Clipboard {
         {
             crate::macos::pasteboard_png().map(ClipImage::Png)
         }
-        #[cfg(all(not(test), not(target_os = "macos")))]
+        #[cfg(all(not(test), not(target_os = "macos"), not(target_arch = "wasm32")))]
         {
             let image = self.system()?.get_image().ok()?;
             Some(ClipImage::Rgba {
@@ -351,7 +354,7 @@ impl Clipboard {
     ///
     /// macOS 上不取出数据；其他平台上需要解码一次。
     pub(in crate::app) fn has_image(&mut self) -> bool {
-        #[cfg(test)]
+        #[cfg(any(test, target_arch = "wasm32"))]
         {
             self.copied_image.is_some()
         }
@@ -359,7 +362,7 @@ impl Clipboard {
         {
             crate::macos::pasteboard_has_image()
         }
-        #[cfg(all(not(test), not(target_os = "macos")))]
+        #[cfg(all(not(test), not(target_os = "macos"), not(target_arch = "wasm32")))]
         {
             self.system()
                 .is_some_and(|system| system.get_image().is_ok())
@@ -367,7 +370,7 @@ impl Clipboard {
     }
 
     /// 返回系统剪贴板，首次调用时创建；创建失败时返回 `None`。
-    #[cfg(not(test))]
+    #[cfg(all(not(test), not(target_arch = "wasm32")))]
     fn system(&mut self) -> Option<&mut arboard::Clipboard> {
         if self.system.is_none() {
             self.system = arboard::Clipboard::new().ok();

@@ -1,7 +1,7 @@
 //! 文件视图底部大纲的测试：展开、收起与调整高度，符号树与层级、光标所在符号的高亮、收起与
 //! 展开符号、收起状态的记忆、点击与键盘跳转、编辑后的延迟刷新，以及没有符号时的说明。
 
-use std::time::Instant;
+use crate::Instant;
 
 use super::*;
 use crate::app::workspace::outline::OUTLINE_DELAY;

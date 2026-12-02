@@ -112,9 +112,10 @@ use std::path::{Path, PathBuf};
 use std::sync::atomic::AtomicBool;
 use std::sync::{Arc, Mutex, mpsc};
 // 只在 macOS 的系统回调（⌘Q 前是否询问）中读写。
+use crate::Instant;
 #[cfg(target_os = "macos")]
 use std::sync::atomic::Ordering;
-use std::time::{Duration, Instant};
+use std::time::Duration;
 
 use winit::application::ApplicationHandler;
 use winit::dpi::LogicalSize;

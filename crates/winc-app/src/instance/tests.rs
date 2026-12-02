@@ -196,9 +196,9 @@ fn only_one_winc_waits_for_launches_and_gets_them() {
     );
     drop(lock);
     // 其他测试启动外部程序时，子进程在 exec 之前短暂继承锁文件的描述符，等它释放。
-    let deadline = std::time::Instant::now() + std::time::Duration::from_secs(1);
+    let deadline = crate::Instant::now() + std::time::Duration::from_secs(1);
     let mut again = AppLock::acquire();
-    while again.is_none() && std::time::Instant::now() < deadline {
+    while again.is_none() && crate::Instant::now() < deadline {
         std::thread::sleep(std::time::Duration::from_millis(5));
         again = AppLock::acquire();
     }

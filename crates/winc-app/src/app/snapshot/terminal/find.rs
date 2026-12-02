@@ -168,7 +168,7 @@ fn find_covers_wrapped_lines_and_new_output() {
     });
     assert!(!app.terminal_find_tick());
     assert_eq!(app.terminal.find.as_ref().unwrap().matches.len(), 2);
-    let now = std::time::Instant::now();
+    let now = crate::Instant::now();
     let due = app.terminal_find_wake(now).expect("等到间隔结束");
     assert!(due > now && due <= now + std::time::Duration::from_millis(250));
     assert_eq!(

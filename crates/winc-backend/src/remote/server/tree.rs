@@ -33,6 +33,8 @@ impl Tree {
                 NEW_PROCESS_GROUP | NO_WINDOW,
             );
         }
+        #[cfg(not(any(unix, windows)))]
+        let _ = command;
     }
 
     /// 返回已启动的命令 `child` 所在的一组进程；无法建立时返回 `None`，取消时只能结束命令本身。
@@ -44,6 +46,11 @@ impl Tree {
         return i32::try_from(child.id()).ok().map(|group| Self { group });
         #[cfg(windows)]
         return job_for(child).map(|job| Self { job });
+        #[cfg(not(any(unix, windows)))]
+        {
+            let _ = child;
+            None
+        }
     }
 
     /// 强制结束这一组进程；`reaped` 是命令本身是否已被回收。组内已没有进程时没有效果。
@@ -75,6 +82,8 @@ impl Tree {
                 )
             };
         }
+        #[cfg(not(any(unix, windows)))]
+        let _ = reaped;
     }
 }
 

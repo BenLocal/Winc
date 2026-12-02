@@ -149,7 +149,7 @@ impl Stream {
             } => (child, stdout, stderr),
             Source::Remote(running) => {
                 // 远端的命令没有本机的进程可以终止：到时读取返回超时，释放时通知远端结束它。
-                let deadline = std::time::Instant::now() + timeout;
+                let deadline = crate::Instant::now() + timeout;
                 running.get_mut().read_until(Some(deadline));
                 let failed = read_some(running, separator, count, &mut out, &mut self.eof);
                 return match failed {

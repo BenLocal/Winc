@@ -561,11 +561,11 @@ pub fn compile(
         .current_dir(&job.dir)
         .stderr(std::process::Stdio::piped());
     let reader = std::sync::Mutex::new(Reader::default());
-    let heard = Arc::new(Mutex::new(std::time::Instant::now()));
+    let heard = Arc::new(Mutex::new(crate::Instant::now()));
     let last = Arc::clone(&heard);
     let watch: process::Watch = Arc::new(move |bytes: &[u8]| {
         if let Ok(mut at) = last.lock() {
-            *at = std::time::Instant::now();
+            *at = crate::Instant::now();
         }
         let found = (reader.lock().ok()).and_then(|mut r| r.feed(&String::from_utf8_lossy(bytes)));
         if let Some(found) = found {

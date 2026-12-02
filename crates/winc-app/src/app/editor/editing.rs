@@ -731,7 +731,7 @@ impl App {
     /// 对当前文档执行编辑命令 `command`，并更新布局、滚动位置和光标闪烁状态。
     ///
     /// 文档不可编辑时在状态栏提示原因，不执行命令。
-    pub(in crate::app) fn run(&mut self, command: Command) {
+    pub(crate) fn run(&mut self, command: Command) {
         // 就地重命名期间编辑限制在名称之内并同步到各处出现；其他命令先确认重命名。
         if self.lsp_renaming() && self.lsp_rename_command(&command) {
             return;

@@ -14,7 +14,10 @@
 use std::fs;
 use std::io::{self, BufRead, Read, Seek, Write};
 use std::path::{Path, PathBuf};
+#[cfg(not(target_arch = "wasm32"))]
 use std::time::{SystemTime, UNIX_EPOCH};
+#[cfg(target_arch = "wasm32")]
+use web_time::{SystemTime, UNIX_EPOCH};
 
 use winc_backend::fs::Stamp;
 
@@ -161,12 +164,12 @@ impl Backups {
     /// 锁，建议锁仍由子进程占用到 exec 为止。这一占用很快结束，重试到取到锁；占用者是另一个
     /// winc 实例时不等待，立即返回 `None`。
     pub fn lock_within(&self, wait: std::time::Duration) -> Option<Lock> {
-        let deadline = std::time::Instant::now() + wait;
+        let deadline = crate::Instant::now() + wait;
         loop {
             if let Some(lock) = self.lock() {
                 return Some(lock);
             }
-            if !self.held_by_own_child() || std::time::Instant::now() >= deadline {
+            if !self.held_by_own_child() || crate::Instant::now() >= deadline {
                 return None;
             }
             std::thread::sleep(std::time::Duration::from_millis(5));

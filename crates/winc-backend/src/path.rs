@@ -17,11 +17,11 @@ use std::path::{Component, Path, PathBuf};
 
 use crate::Target;
 
-/// 虚拟根所在的位置（Unix）：一个不是目录的设备文件，见模块说明。
-#[cfg(unix)]
+/// 虚拟根所在的位置（Unix / 非 Windows）：一个不是目录的设备文件，见模块说明。
+#[cfg(not(windows))]
 const BASE: [&str; 2] = ["dev", "null"];
-/// 虚拟根的固定前缀，其后是连接目标。Unix 上以 `:` 结尾：远端路径写作 `主机:/路径`。
-#[cfg(unix)]
+/// 虚拟根的固定前缀，其后是连接目标。Unix / 非 Windows 上以 `:` 结尾：远端路径写作 `主机:/路径`。
+#[cfg(not(windows))]
 const PREFIX: &str = "winc-remote:";
 /// 虚拟根的固定前缀，其后是连接目标。Windows 的设备名不能含 `:`，以 `-` 结尾。
 #[cfg(windows)]
@@ -207,7 +207,7 @@ pub fn relative_lossy(path: &Path, root: &Path) -> Option<String> {
 
 /// 返回连接 `target` 的虚拟根。
 fn root(target: &Target) -> PathBuf {
-    #[cfg(unix)]
+    #[cfg(not(windows))]
     let text = format!("/{}/{}/{PREFIX}{}", BASE[0], BASE[1], target.as_str());
     // Windows 的设备名中不能有 `:`：连接目标中的 `:` 写成 `+`（连接目标中没有这个字符）。
     #[cfg(windows)]
@@ -216,7 +216,7 @@ fn root(target: &Target) -> PathBuf {
 }
 
 /// 消耗 `components` 开头属于虚拟根的部分并返回连接目标；不是虚拟路径时返回 `None`。
-#[cfg(unix)]
+#[cfg(not(windows))]
 fn leading_target(components: &mut std::path::Components<'_>) -> Option<Target> {
     if components.next() != Some(Component::RootDir) {
         return None;
@@ -273,7 +273,7 @@ fn segment_text(segment: &[u8]) -> &std::ffi::OsStr {
 }
 
 /// 把远端路径的一段换算为虚拟路径的一段，见 [`escape::encode`](crate::escape::encode)。
-#[cfg(windows)]
+#[cfg(not(unix))]
 fn segment_text(segment: &[u8]) -> String {
     crate::escape::encode(segment)
 }
@@ -290,7 +290,7 @@ fn segment_bytes(name: &std::ffi::OsStr) -> Option<Vec<u8>> {
 
 /// 把虚拟路径的一段还原为远端路径的一段；不是 [`escape::encode`](crate::escape::encode) 的
 /// 结果时返回 `None`。
-#[cfg(windows)]
+#[cfg(not(unix))]
 fn segment_bytes(name: &std::ffi::OsStr) -> Option<Vec<u8>> {
     crate::escape::decode(name.to_str()?)
 }

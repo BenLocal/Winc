@@ -7,11 +7,12 @@ mod ime;
 
 pub use ime::ImeState;
 
-use std::time::Instant;
+use crate::Instant;
 
 use winit::event::{ElementState, KeyEvent};
 use winit::keyboard::{Key, KeyLocation, NamedKey, PhysicalKey};
-use winit::platform::modifier_supplement::KeyEventExtModifierSupplement;
+
+use crate::app::input::key_without_modifiers;
 
 use winc_core::Selection;
 use winc_editor::{Command, EntryKind, segment_name};
@@ -86,7 +87,7 @@ impl App {
         } else {
             m.control_key()
         };
-        let base = match event.key_without_modifiers() {
+        let base = match key_without_modifiers(event) {
             Key::Character(s) => s.to_lowercase(),
             _ => String::new(),
         };
@@ -222,7 +223,7 @@ impl App {
     /// 先于其他按键处理交给语言提示卡片的按键 `event`，返回是否已处理，见
     /// [`Self::lsp_card_stroke`]。
     fn lsp_tip_key(&mut self, event: &KeyEvent) -> bool {
-        let base = match event.key_without_modifiers() {
+        let base = match key_without_modifiers(event) {
             Key::Character(s) => s.to_lowercase(),
             _ => String::new(),
         };

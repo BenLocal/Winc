@@ -105,7 +105,7 @@ pub(crate) struct Later<'a> {
     /// 必须按当前条件重排的块，即视口内的块。
     pub(crate) window: std::ops::Range<usize>,
     /// 截止时刻：此后 `window` 之外的块沿用旧结果。
-    pub(crate) deadline: std::time::Instant,
+    pub(crate) deadline: crate::Instant,
 }
 
 /// 顶层块超过该数量（块）的文档只保留 [`Near`] 范围内的块的排版结果，其余的块释放要画的项
@@ -527,7 +527,7 @@ pub(crate) fn lay_out(
                 let keep = entry.hash == hash
                     && !later.window.contains(&i)
                     && !reuse.contains_key(&hash)
-                    && std::time::Instant::now() >= later.deadline;
+                    && crate::Instant::now() >= later.deadline;
                 keep.then(|| Arc::clone(&entry.block))
             });
             if kept.is_some() {

@@ -29,8 +29,8 @@ pub(super) fn draw(
         Hover::Diff(DiffTarget::Blame(side, line)) => Some((side, line)),
         _ => None,
     };
-    let now = std::time::SystemTime::now()
-        .duration_since(std::time::UNIX_EPOCH)
+    let now = crate::SystemTime::now()
+        .duration_since(crate::UNIX_EPOCH)
         .map_or(0, |d| d.as_secs() as i64);
     let unified = view.is_unified();
     for &DrawnRow {

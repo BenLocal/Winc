@@ -3,7 +3,8 @@
 //! 系统文件面板由 [`Pick`] 描述用途，[`App::pick`] 弹出，选择结果经事件循环回到
 //! [`App::on_picked`]。保存有界面线程与后台两条路径，后台保存见 `background_save.rs`。
 
-use std::time::{Duration, Instant};
+use crate::Instant;
+use std::time::Duration;
 
 use winc_config::AutoSave;
 use winc_i18n::t;

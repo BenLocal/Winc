@@ -1,7 +1,7 @@
 //! 光标和鼠标处的语言服务器说明，共用悬停提示的停留时间。
 
+use crate::Instant;
 use std::ops::Range;
-use std::time::Instant;
 
 use winc_core::Lines;
 use winc_lsp::{Hover, Markup, MarkupKind, PositionEncoding, Request};

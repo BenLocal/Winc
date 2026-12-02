@@ -6,10 +6,11 @@
 use winc_search::Replacement;
 pub(crate) use winc_search::{Matcher, Options, Pattern, count_chars, joined};
 
+use crate::Instant;
 use std::cell::Cell;
 use std::ops::ControlFlow;
 use std::sync::Arc;
-use std::time::{Duration, Instant};
+use std::time::Duration;
 
 use winc_core::{Change, EditKind, Lines, Selection, Transaction};
 use winc_i18n::t;

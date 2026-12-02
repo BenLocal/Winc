@@ -6,7 +6,9 @@
 //! 帧间隔和画面的跟随情况；`search:<内容>`、`picker` 完成后保持运行，由外部进程采样内存；
 //! `find:<内容>`、`highlight` 输出耗时、帧数和 CPU 时间后退出；其他值只输出时间戳并保持运行。
 
-use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
+use std::time::{Duration, SystemTime, UNIX_EPOCH};
+
+use crate::Instant;
 
 /// 滚动测量采集的帧数（帧）。
 ///

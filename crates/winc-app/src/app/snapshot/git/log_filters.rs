@@ -74,7 +74,7 @@ fn log_filters_by_date_and_path_and_lists_the_containing_branches() {
         view.details.as_ref().and_then(|d| d.branches.clone())
     };
     assert!(branches(&app).is_none());
-    app.log_tick(std::time::Instant::now() + std::time::Duration::from_secs(1));
+    app.log_tick(crate::Instant::now() + std::time::Duration::from_secs(1));
     app.poll_log();
     assert!(branches(&app).is_some_and(|b| b.iter().any(|n| n == "main")));
 }
@@ -300,8 +300,8 @@ fn log_tabs_in_two_panes_keep_their_own_filter_bars() {
     );
 
     app.status.motion.animate_without_window = true;
-    let deadline = std::time::Instant::now() + std::time::Duration::from_millis(1000);
-    while std::time::Instant::now() < deadline {
+    let deadline = crate::Instant::now() + std::time::Duration::from_millis(1000);
+    while crate::Instant::now() < deadline {
         paint(&mut app);
         std::thread::sleep(std::time::Duration::from_millis(20));
     }

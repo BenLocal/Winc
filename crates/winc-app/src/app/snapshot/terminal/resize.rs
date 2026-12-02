@@ -165,9 +165,7 @@ fn rapid_size_changes_send_only_the_final_size() {
     // 紧接着的几次变化：调试构建中两次之间可能超过 `RESIZE_SETTLE`，先把上一次变化记为刚刚发生。
     for _ in 0..3 {
         let tab = &mut app.terminal.tabs[0];
-        tab.settling = tab
-            .settling
-            .map(|(size, _)| (size, std::time::Instant::now()));
+        tab.settling = tab.settling.map(|(size, _)| (size, crate::Instant::now()));
         toggle(&mut app);
     }
     assert_eq!(resized(&app), [wide], "仍在变化时不发");

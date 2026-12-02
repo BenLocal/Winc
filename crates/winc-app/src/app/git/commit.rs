@@ -51,6 +51,7 @@ use state::*;
 pub(crate) use state::{CommitScope, stages_by_hunk};
 pub(in crate::app::git) use state::{NaturalName, only_subdir};
 
+use crate::Instant;
 use std::cell::RefCell;
 use std::collections::{BTreeMap, HashMap, HashSet, VecDeque};
 use std::ffi::OsStr;
@@ -58,7 +59,7 @@ use std::ops::{Deref, Range};
 use std::path::{Path, PathBuf};
 use std::rc::Rc;
 use std::sync::mpsc::{Receiver, Sender, channel};
-use std::time::{Duration, Instant};
+use std::time::Duration;
 
 use cpui_render::Rect;
 use winc_editor::DocumentId;

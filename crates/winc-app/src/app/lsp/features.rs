@@ -170,8 +170,8 @@ impl App {
     /// 推进已经启用的语言功能的防抖计时。
     pub(in crate::app) fn lsp_feature_tick(
         &mut self,
-        now: std::time::Instant,
-    ) -> Option<std::time::Instant> {
+        now: crate::Instant,
+    ) -> Option<crate::Instant> {
         // 就地重命名期间不查询悬停说明、补全等：临时修改不发给服务器。
         if self.lsp_renaming() {
             return None;

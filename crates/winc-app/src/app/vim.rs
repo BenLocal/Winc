@@ -19,12 +19,12 @@ use winc_editor::{Command, Document, DocumentId, ModalPattern};
 use winc_i18n::t;
 use winc_vim::{Clipboard, Input, Message, Mode, Place, Prompt, Query, Shared, Vim, VisualKind};
 
+use crate::app::input::key_without_modifiers;
 pub(crate) use command::VimList;
 use host::{Clip, Deferred, DocHost, View, visible_lines};
 use preview::{PreviewView, preview_row};
 use winit::event::KeyEvent;
 use winit::keyboard::{Key, ModifiersState, NamedKey, PhysicalKey};
-use winit::platform::modifier_supplement::KeyEventExtModifierSupplement;
 
 use crate::app::{App, Focus, PromptKind};
 use cpui_render::Rect;
@@ -65,11 +65,11 @@ pub(crate) struct VimState {
     /// 命令行输入条中进行中的历史翻阅与补全。
     line: command::Line,
     /// 映射等待后续按键超时的时刻。
-    map_deadline: Option<std::time::Instant>,
+    map_deadline: Option<crate::Instant>,
     /// `:set` 改动过的选项在配置文件中的值，以及相对行号在本次运行中的值。
     kept: command::Kept,
     /// 刚被复制的范围：所在的文档、范围与高亮结束的时刻。
-    yanked: Option<(DocumentId, Selection, std::time::Instant)>,
+    yanked: Option<(DocumentId, Selection, crate::Instant)>,
     /// 上一个活动的文档。
     previous: Option<DocumentId>,
     /// 已从状态文件取得大写标记的文档。
@@ -683,7 +683,7 @@ impl App {
         }
         let key = convert(
             &event.logical_key,
-            &event.key_without_modifiers(),
+            &key_without_modifiers(event),
             event.physical_key,
             self.pointer.modifiers,
             mode != Mode::Insert,
@@ -792,7 +792,7 @@ impl App {
     fn vim_places_caret(&self, event: &KeyEvent) -> bool {
         let key = convert(
             &event.logical_key,
-            &event.key_without_modifiers(),
+            &key_without_modifiers(event),
             event.physical_key,
             self.pointer.modifiers,
             true,

@@ -1,9 +1,10 @@
 //! 目录监视的测试：只上报仓库状态文件（以及 `.git` 本身）之外的变化、变化过多时改为重扫、隐藏
 //! 目录的变化被丢弃、附属工作树能看到主仓库 `.git` 的变化。
 
+use crate::Instant;
 use std::fs;
 use std::sync::mpsc;
-use std::time::{Duration, Instant};
+use std::time::Duration;
 
 use super::*;
 use crate::test_util::scratch;

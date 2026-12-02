@@ -1,8 +1,9 @@
 //! 文件树里在后台进行的复制（拖入、粘贴、从远端下载）：超过一定时间还没有结束时在右上角显示
 //! 进度，可以取消。
 
+use crate::Instant;
 use std::sync::Arc;
-use std::time::{Duration, Instant};
+use std::time::Duration;
 
 use winc_editor::Copying;
 use winc_editor::paste::{CopyError, DownloadOutcome};

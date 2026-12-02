@@ -214,7 +214,7 @@ fn stalled_compiles_stop_and_say_why() {
     let shell = Shell::with_vars(vec![("PATH".into(), "/bin:/usr/bin".into())]);
     // 一直没有输出：超过上限后停下，报告原因而不是当作被取消。
     let (root, run) = fake_compile("latex-stall", "", "sleep 30");
-    let started = std::time::Instant::now();
+    let started = crate::Instant::now();
     let compiled = compile(&shell, &run, &Cancel::default(), |_| {}).unwrap();
     assert!(started.elapsed() < std::time::Duration::from_secs(10));
     assert!(!compiled.pdf && compiled.failure.is_some(), "{compiled:?}");

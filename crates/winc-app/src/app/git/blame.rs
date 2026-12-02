@@ -6,11 +6,12 @@
 //! 停止输入 [`BLAME_IDLE`] 后或保存后在后台重新计算。该栏由 `view/editor.rs` 在行号栏中绘制。当前行
 //! 追溯（`git.inlineBlame`）用同一份结果，在光标所在行的末尾写出一行说明。
 
+use crate::Instant;
 use std::collections::{HashMap, HashSet};
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
 use std::sync::mpsc::{Receiver, Sender, channel};
-use std::time::{Duration, Instant};
+use std::time::Duration;
 
 use ropey::Rope;
 
@@ -559,8 +560,8 @@ impl App {
             return None;
         }
         let commit = self.blame_commit(line).filter(|c| !c.uncommitted)?;
-        let now = std::time::SystemTime::now()
-            .duration_since(std::time::UNIX_EPOCH)
+        let now = crate::SystemTime::now()
+            .duration_since(crate::UNIX_EPOCH)
             .map_or(0, |d| d.as_secs() as i64);
         Some((rect, self.inline_blame_tip_text(&commit, now)))
     }

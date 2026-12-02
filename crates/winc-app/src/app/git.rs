@@ -28,13 +28,14 @@ pub(super) mod rewrite;
 mod stepping;
 pub(crate) mod worktree;
 
+use crate::Instant;
 use crate::app::NoticeAction;
 use crate::app::scroll::set_scroll_line;
 use std::collections::{HashMap, HashSet};
 use std::path::{Path, PathBuf};
 use std::sync::mpsc::{Receiver, Sender, channel};
 use std::sync::{Arc, Mutex, PoisonError};
-use std::time::{Duration, Instant};
+use std::time::Duration;
 
 use ropey::Rope;
 use winc_editor::diff_view::{BlameSource, DiffSide, DiffView};

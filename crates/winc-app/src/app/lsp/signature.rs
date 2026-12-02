@@ -1,7 +1,8 @@
 //! 调用签名的触发、防抖和光标位置校验。
 
+use crate::Instant;
 use std::ops::Range;
-use std::time::{Duration, Instant};
+use std::time::Duration;
 
 use ropey::Rope;
 use winc_lsp::{InteractiveRequest, Request, Signature, SignatureQuery};

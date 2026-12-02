@@ -57,8 +57,8 @@ pub(super) fn draw_stashes(
     let mut still = Vec::new();
     let hits = if moving { &mut still } else { hits };
 
-    let now = std::time::SystemTime::now()
-        .duration_since(std::time::UNIX_EPOCH)
+    let now = crate::SystemTime::now()
+        .duration_since(crate::UNIX_EPOCH)
         .map_or(0, |d| d.as_secs() as i64);
     let viewing = app.viewed_peek();
     let listed = app.listed_peek();

@@ -151,7 +151,7 @@ fn shoot_gutter_marks() {
             .0;
         app.on_mouse_move(revert.x + 4.0, revert.y + 4.0);
         app.overlays.tooltip.since = Some(
-            std::time::Instant::now()
+            crate::Instant::now()
                 - crate::theme::TOOLTIP_DELAY
                 - crate::app::animation::TOOLTIP_FADE,
         );
@@ -194,7 +194,7 @@ fn shoot_gutter_marks() {
         let (rect, _) = app.ruler_tip(3).unwrap();
         app.on_mouse_move(rect.x + 1.0, rect.y + 60.0);
         app.overlays.tooltip.since = Some(
-            std::time::Instant::now()
+            crate::Instant::now()
                 - crate::theme::TOOLTIP_DELAY
                 - crate::app::animation::TOOLTIP_FADE,
         );

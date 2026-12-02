@@ -1,6 +1,6 @@
 //! 补查 Git 状态：`.git` 不在可靠的监视范围内时，Git 视图可见期间定时重读工作区状态。
 
-use std::time::Instant;
+use crate::Instant;
 
 use super::STATUS_RECHECK;
 use crate::app::App;

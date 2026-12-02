@@ -46,6 +46,11 @@ fn program() -> std::io::Result<PathBuf> {
 }
 
 /// 启动等待本进程结束后运行 [`program`] 的子进程；参数经命令行或环境变量传递，不拼接进脚本。
+#[cfg(not(any(unix, windows)))]
+fn spawn_waiter() -> std::io::Result<()> {
+    Err(std::io::ErrorKind::Unsupported.into())
+}
+
 #[cfg(unix)]
 fn spawn_waiter() -> std::io::Result<()> {
     use std::os::unix::process::CommandExt;

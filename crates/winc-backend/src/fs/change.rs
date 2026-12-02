@@ -204,6 +204,11 @@ fn symlink(target: &Path, link: &Path) -> io::Result<()> {
     return std::os::unix::fs::symlink(target, link);
     #[cfg(windows)]
     return std::os::windows::fs::symlink_file(target, link);
+    #[cfg(not(any(unix, windows)))]
+    {
+        let _ = (target, link);
+        Err(io::ErrorKind::Unsupported.into())
+    }
 }
 
 /// 把符号链接 `from` 复制为指向同一目标的符号链接 `to`，不复制目标的内容。
@@ -234,6 +239,11 @@ pub fn copy_symlink(from: impl AsRef<Path>, to: impl AsRef<Path>) -> io::Result<
     } else {
         std::os::windows::fs::symlink_file(target, to)
     };
+    #[cfg(not(any(unix, windows)))]
+    {
+        let _ = (target, to);
+        Err(io::ErrorKind::Unsupported.into())
+    }
 }
 
 /// 删除文件 `path`（符号链接删除链接本身）。

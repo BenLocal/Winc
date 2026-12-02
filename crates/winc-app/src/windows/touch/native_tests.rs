@@ -4,9 +4,10 @@
 
 #![allow(unsafe_code)] // 测试窗口的 Win32 查询、子类回调与触摸注入。
 
+use crate::Instant;
 use std::io;
 use std::sync::atomic::{AtomicUsize, Ordering};
-use std::time::{Duration, Instant};
+use std::time::Duration;
 
 use windows_sys::Win32::Graphics::Gdi::{
     GetMonitorInfoW, MONITOR_DEFAULTTONEAREST, MONITORINFO, MonitorFromWindow,

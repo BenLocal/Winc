@@ -1,6 +1,7 @@
 //! 窗口的大小和位置：关闭时记下，建窗口时按当前的显示器校验以后沿用。
 
-use std::time::{Duration, Instant};
+use crate::Instant;
+use std::time::Duration;
 
 use winc_config::WindowFrame;
 use winit::dpi::{LogicalPosition, PhysicalPosition, PhysicalSize, Position};

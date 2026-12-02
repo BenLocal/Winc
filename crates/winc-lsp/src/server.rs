@@ -286,6 +286,8 @@ pub fn file_uri(path: &Path) -> Option<String> {
     let windows_path = windows_uri_path(path.to_str()?);
     #[cfg(windows)]
     let bytes = windows_path.as_bytes();
+    #[cfg(not(any(unix, windows)))]
+    let bytes = path.to_str()?.as_bytes();
     for &byte in bytes {
         if byte.is_ascii_alphanumeric() || matches!(byte, b'/' | b'-' | b'.' | b'_' | b'~' | b':') {
             uri.push(char::from(byte));
@@ -366,6 +368,8 @@ pub fn file_path(uri: &str) -> Option<PathBuf> {
         };
         PathBuf::from(decoded.replace('/', "\\"))
     };
+    #[cfg(not(any(unix, windows)))]
+    let path = PathBuf::from(String::from_utf8(bytes).ok()?);
     path.is_absolute().then_some(path)
 }
 

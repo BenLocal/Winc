@@ -548,7 +548,7 @@ fn positions_inside_long_lines_are_indexed() {
 #[test]
 #[ignore]
 fn measure_large_file_editing() {
-    use std::time::Instant;
+    use crate::Instant;
 
     use winc_core::{Lines, Selection};
 
@@ -620,7 +620,7 @@ fn measure_large_file_open() {
     let Some(path) = std::env::var_os("WINC_MEASURE_FILE") else {
         return;
     };
-    let start = std::time::Instant::now();
+    let start = crate::Instant::now();
     let text = LargeText::open(File::open(path).unwrap()).unwrap();
     let spent = start.elapsed();
     let points = text.original.checkpoints.len() + text.original.marks.len();

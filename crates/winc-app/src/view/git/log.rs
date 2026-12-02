@@ -18,9 +18,9 @@ use files::*;
 use graph::*;
 pub(in crate::view::git) use graph::{GraphStyle, draw_graph_row};
 
+use crate::{SystemTime, UNIX_EPOCH};
 use std::f32::consts::{FRAC_PI_2, PI};
 use std::ops::Range;
-use std::time::{SystemTime, UNIX_EPOCH};
 
 use cpui_render::{Font, Stroke};
 use winc_core::graph::GraphRow;

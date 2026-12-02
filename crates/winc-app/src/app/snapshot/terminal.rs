@@ -324,10 +324,10 @@ fn terminal_runs_a_command_in_the_login_shell() {
         })
     };
     let wait = |app: &mut App, done: &dyn Fn(&App) -> bool| {
-        let deadline = std::time::Instant::now() + std::time::Duration::from_secs(15);
+        let deadline = crate::Instant::now() + std::time::Duration::from_secs(15);
         while !done(app) {
             assert!(
-                std::time::Instant::now() < deadline,
+                crate::Instant::now() < deadline,
                 "等太久了，屏幕上是：\n{}",
                 screen(app)
             );
@@ -477,7 +477,7 @@ fn dragging_the_divider_resizes_once_it_settles() {
     let frame = term.take_frame().unwrap();
     app.terminal_message(winc_pty::protocol::FromHelper::Frame { tab: id, frame });
     serve(&mut app, &term);
-    app.terminal_resize_tick(std::time::Instant::now());
+    app.terminal_resize_tick(crate::Instant::now());
     let tab = app.terminal.tab().unwrap();
     assert!(tab.resizing.is_none() && tab.size == sent, "只发一次");
     assert_eq!(cursor_row(&app), before, "帧回来时不跳");

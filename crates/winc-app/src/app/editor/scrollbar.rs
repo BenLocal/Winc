@@ -5,7 +5,8 @@
 //! 上一帧的滚动位置比较，位置变了就重新计时，滚轮、键盘、查找跳转都会让滚动条出现；保持阶段结束
 //! 时的唤醒由 [`App::scrollbar_tick`] 安排，过渡期间由 [`App::animating`] 逐帧重绘。
 
-use std::time::{Duration, Instant};
+use crate::Instant;
+use std::time::Duration;
 
 use cpui_render::Color;
 

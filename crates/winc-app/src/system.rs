@@ -415,5 +415,11 @@ pub fn local_time() -> (i32, i32, i32, i32, i32, i32) {
     (y, mo, d, field(t.wHour), field(t.wMinute), field(t.wSecond))
 }
 
+/// 返回当前本地时间：年、月、日、时、分、秒。
+#[cfg(not(any(unix, windows)))]
+pub fn local_time() -> (i32, i32, i32, i32, i32, i32) {
+    (1970, 1, 1, 0, 0, 0)
+}
+
 #[cfg(test)]
 mod tests;

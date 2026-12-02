@@ -30,7 +30,7 @@ struct Steps {
     /// 上一次记录时的物理内存（字节），用来计算增量。
     last: u64,
     /// 上一次记录的时刻，用来计算该步的耗时。
-    at: std::time::Instant,
+    at: crate::Instant,
     /// 每步一行：步骤名称、增量（字节）、累计物理内存（字节）、该步耗时（毫秒）。
     rows: Vec<(&'static str, i64, u64, f64)>,
 }
@@ -39,7 +39,7 @@ impl Steps {
     fn new() -> Steps {
         Steps {
             last: footprint(),
-            at: std::time::Instant::now(),
+            at: crate::Instant::now(),
             rows: Vec::new(),
         }
     }
@@ -51,7 +51,7 @@ impl Steps {
         self.rows
             .push((name, now as i64 - self.last as i64, now, ms));
         self.last = now;
-        self.at = std::time::Instant::now();
+        self.at = crate::Instant::now();
     }
 
     fn print(&self) {

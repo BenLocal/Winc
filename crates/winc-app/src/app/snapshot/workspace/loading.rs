@@ -1,6 +1,7 @@
 //! 后台读取新打开文件的测试：读取期间的跳转、切换标签、关闭标签，以及磁盘上的外部修改。
 
-use std::time::{Duration, Instant, SystemTime};
+use crate::Instant;
+use std::time::{Duration, SystemTime};
 
 use winc_editor::LoadJob;
 

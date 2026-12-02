@@ -3,8 +3,8 @@
 //! 候选缺少文档且服务器支持延迟获取时，选中项停留 [`DEBOUNCE`] 后请求获取；选中项改变时取消
 //! 尚未应答的请求。新内容到达之前卡片保留原有内容，按方向键浏览时不闪烁。
 
+use crate::Instant;
 use std::cell::RefCell;
-use std::time::Instant;
 
 use winc_lsp::{CompletionItem, Markup, Request};
 

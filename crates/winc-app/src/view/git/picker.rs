@@ -561,8 +561,8 @@ fn draw_branch_rows(
         draw_empty(app, frame, parts.list, t!("git-branch-picker-empty"));
         return;
     }
-    let now = std::time::SystemTime::now()
-        .duration_since(std::time::UNIX_EPOCH)
+    let now = crate::SystemTime::now()
+        .duration_since(crate::UNIX_EPOCH)
         .map_or(0, |d| d.as_secs() as i64);
     for i in drawn_rows(app, parts, rows.len()) {
         // 展开的远程分支一组和其他分组一样，上沿有分隔线；选中时底色遮住它。收起时只有这一行，

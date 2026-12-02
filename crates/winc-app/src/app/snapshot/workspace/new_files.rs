@@ -1,6 +1,7 @@
 //! 命令行打开不存在的文件的测试：打开为新文件、保存时才写入磁盘，其他入口仍说明文件不存在。
 
-use std::time::{Duration, Instant};
+use crate::Instant;
+use std::time::Duration;
 
 use winc_editor::Document;
 use winc_i18n::t;

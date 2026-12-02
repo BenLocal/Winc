@@ -1,6 +1,7 @@
 //! 服务器符号的版本缓存，以及大纲和粘滞滚动所需的范围。
 
-use std::time::{Duration, Instant};
+use crate::Instant;
+use std::time::Duration;
 
 use ropey::Rope;
 use winc_editor::scopes::Scope;

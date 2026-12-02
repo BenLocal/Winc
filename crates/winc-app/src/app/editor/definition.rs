@@ -6,9 +6,10 @@
 //! 其余在项目中全字搜索后，再在后台按词法分析剔除注释、字符串、
 //! 无关语言和其他同名定义中的命中（见 `winc_editor::usages`）。
 
+use crate::Instant;
 use std::collections::HashMap;
 use std::sync::{Arc, Mutex, PoisonError, mpsc};
-use std::time::{Duration, Instant};
+use std::time::Duration;
 
 use ropey::Rope;
 use winc_core::movement;

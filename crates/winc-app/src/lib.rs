@@ -39,8 +39,99 @@ mod system;
 mod theme;
 #[cfg(all(unix, not(target_os = "macos")))]
 mod trash;
-#[cfg(not(target_os = "macos"))]
+#[cfg(not(any(target_os = "macos", target_arch = "wasm32")))]
 mod updates;
+#[cfg(target_arch = "wasm32")]
+mod updates {
+    use crate::winc::UpdateState;
+
+    /// 找到新版本以后怎样取得它（WASM 端不启用应用内更新）。
+    #[derive(Debug, Clone, Copy, PartialEq, Eq)]
+    #[allow(dead_code)]
+    pub enum Delivery {
+        Install,
+        Pacman,
+        Scoop,
+        Download,
+    }
+
+    pub fn start(
+        _found: impl Fn(Option<String>) + Send + Sync + 'static,
+        _state: impl Fn(UpdateState) + Send + Sync + 'static,
+        _tick: impl Fn() + Send + 'static,
+    ) -> bool {
+        false
+    }
+
+    pub fn delivery() -> Option<Delivery> {
+        None
+    }
+
+    pub fn check() {}
+    pub fn install() {}
+    pub fn restart() {}
+    pub fn cancel_restart() {}
+
+    pub fn after_exit() -> bool {
+        false
+    }
+}
+
+#[cfg(not(target_arch = "wasm32"))]
+pub(crate) use std::time::{Instant, SystemTime, UNIX_EPOCH};
+#[cfg(target_arch = "wasm32")]
+pub(crate) use web_time::{Instant, SystemTime, UNIX_EPOCH};
+
+/// 浏览器（WASM）入口：使用外部传入的内存字体启动 Winc 并通过 `winit` 的 `spawn_app`
+/// 挂载到页面 `<canvas id="winc-canvas">`（不存在时自动追加到 `document.body`）。
+///
+/// # Errors
+///
+/// 字体无法加载或 `winit` 事件循环创建失败时返回错误信息。
+#[cfg(target_arch = "wasm32")]
+pub fn run_web(
+    ui_fonts: Vec<&'static [u8]>,
+    mono_fonts: Vec<&'static [u8]>,
+    initial_text: Option<&str>,
+) -> Result<(), String> {
+    use cpui_render::{FontSet, FontSpec, FontSystem};
+    use winit::platform::web::EventLoopExtWebSys;
+
+    winc_backend::remote::forbid_blocking();
+    winc_i18n::set_locale(winc_i18n::Locale::EnUs);
+
+    let config = Config::default();
+    let mut font_set = FontSet::default();
+    font_set.ui = ui_fonts.into_iter().map(FontSpec::Bytes).collect();
+    font_set.mono = mono_fonts.into_iter().map(FontSpec::Bytes).collect();
+    let fonts = FontSystem::new(&font_set).map_err(|e| format!("FontSystem init failed: {e}"))?;
+
+    let themes = Arc::new(theme::Themes::built_in());
+    let mut editor = Editor::default();
+    let index = editor.new_untitled();
+    editor.active = Some(index);
+    if let Some(doc) = editor.documents.get_mut(index) {
+        doc.set_language("welcome.rs");
+    }
+
+    let event_loop = EventLoop::<Envelope>::with_user_event()
+        .build()
+        .map_err(|e| format!("EventLoop build failed: {e}"))?;
+
+    let mut winc = Winc::new(Some(event_loop.create_proxy()), None);
+    let (key, proxy) = winc.reserve();
+    let mut app = App::new(editor, proxy, bench::Bench::off(), config, fonts, themes);
+    if let Some(sample) = initial_text {
+        app.run(winc_editor::Command::Insert(sample.to_owned()));
+        if let Some(doc) = app.editor.documents.get_mut(index) {
+            doc.selection = winc_core::Selection::point(0);
+        }
+    }
+    winc.add(key, app);
+
+    event_loop.spawn_app(winc);
+    Ok(())
+}
 mod view;
 #[cfg(all(unix, not(target_os = "macos")))]
 mod wayland;

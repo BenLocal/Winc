@@ -9,11 +9,12 @@
     reason = "只访问本机：读取本机的系统代理设置"
 )]
 
+use crate::Instant;
 use std::ffi::{OsStr, OsString};
 use std::process::Command;
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Mutex, PoisonError};
-use std::time::{Duration, Instant};
+use std::time::Duration;
 
 use crate::git::STATUS_TIMEOUT;
 use crate::tools::shell::process;

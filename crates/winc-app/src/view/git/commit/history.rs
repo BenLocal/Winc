@@ -109,8 +109,8 @@ pub(super) fn draw_history(
         |lanes: usize| graph_x + lanes.clamp(1, HISTORY_LANES) as f32 * HISTORY_LANE + SUBJECT_GAP;
     let marks = recent.sides.iter().any(|side| *side != Side::Both);
     let viewing = app.combined_commit().map(|c| c.oid.as_str());
-    let now = std::time::SystemTime::now()
-        .duration_since(std::time::UNIX_EPOCH)
+    let now = crate::SystemTime::now()
+        .duration_since(crate::UNIX_EPOCH)
         .map_or(0, |d| d.as_secs() as i64);
     for (n, line) in app.history_lines().into_iter().enumerate() {
         let row = band(rows.y + n as f32 * COMMIT_ROW - app.git.commit.history.scroll);
@@ -283,8 +283,8 @@ pub(in crate::view) fn draw_history_card(app: &App, frame: &mut Frame<'_>, i: us
         Some(crate::app::CardState::Ready(card)) => Some(card),
         _ => None,
     };
-    let now = std::time::SystemTime::now()
-        .duration_since(std::time::UNIX_EPOCH)
+    let now = crate::SystemTime::now()
+        .duration_since(crate::UNIX_EPOCH)
         .map_or(0, |d| d.as_secs() as i64);
     // 作者，相对时间（本机时间）；较早的提交只写本机时间。
     let relative = display_local(&commit.local, commit.time, now);

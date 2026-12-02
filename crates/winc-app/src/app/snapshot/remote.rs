@@ -543,8 +543,9 @@ fn shoot_remote_picker() {
 
 #[test]
 fn a_long_copy_shows_its_progress_and_can_be_cancelled() {
+    use crate::Instant;
     use std::sync::Arc;
-    use std::time::{Duration, Instant};
+    use std::time::Duration;
 
     use crate::app::NoticeAction;
 
@@ -607,15 +608,15 @@ fn a_long_copy_shows_its_progress_and_can_be_cancelled() {
 }
 
 /// 写入的内容延迟 `delay` 之后才到达 `inner`，各次写入互不等待：模拟网络的延迟。
-struct Delayed(std::sync::mpsc::Sender<(std::time::Instant, Vec<u8>)>);
+struct Delayed(std::sync::mpsc::Sender<(crate::Instant, Vec<u8>)>);
 
 impl Delayed {
     fn new(mut inner: impl std::io::Write + Send + 'static, delay: std::time::Duration) -> Self {
-        let (sender, queue) = std::sync::mpsc::channel::<(std::time::Instant, Vec<u8>)>();
+        let (sender, queue) = std::sync::mpsc::channel::<(crate::Instant, Vec<u8>)>();
         std::thread::spawn(move || {
             for (sent, data) in queue {
                 let due = sent + delay;
-                std::thread::sleep(due.saturating_duration_since(std::time::Instant::now()));
+                std::thread::sleep(due.saturating_duration_since(crate::Instant::now()));
                 if inner.write_all(&data).and_then(|()| inner.flush()).is_err() {
                     return;
                 }
@@ -627,7 +628,7 @@ impl Delayed {
 
 impl std::io::Write for Delayed {
     fn write(&mut self, data: &[u8]) -> std::io::Result<usize> {
-        let sent = self.0.send((std::time::Instant::now(), data.to_vec()));
+        let sent = self.0.send((crate::Instant::now(), data.to_vec()));
         sent.map(|()| data.len())
             .map_err(|_| std::io::ErrorKind::BrokenPipe.into())
     }
@@ -683,12 +684,12 @@ fn measure_remote_round_trips() {
     app.config.remote_enabled = Some(true);
     app.config.git_enabled = Some(true);
     let mut last = remote::requests(&target);
-    let mut clock = std::time::Instant::now();
+    let mut clock = crate::Instant::now();
     let mut step = |what: &str| {
         let now = remote::requests(&target);
         let spent = clock.elapsed().as_secs_f32();
         eprintln!("TRIPS {:>3} 个请求 {spent:>5.2} 秒  {what}", now - last);
-        (last, clock) = (now, std::time::Instant::now());
+        (last, clock) = (now, crate::Instant::now());
     };
     app.open_folder(&root);
     step("打开目录（含仓库查找与状态）");

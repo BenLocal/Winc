@@ -8,7 +8,7 @@
 //! 拖出标签栏后标签回到原位，一张卡片跟随鼠标；松开后放进鼠标下的窗格或拆出新窗格（见
 //! [`App::tab_drop_at`]），按着 `⌥` 松开时原窗格保留这些标签。
 
-use std::time::Instant;
+use crate::Instant;
 
 use super::*;
 use crate::app::workspace::files::TabGhost;

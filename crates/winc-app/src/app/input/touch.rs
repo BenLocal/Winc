@@ -3,7 +3,8 @@
 //! 点按在抬手时才发出，滑动列表时不会先打开文件或触发按钮。出现第二个接触点时取消当前手势，
 //! 全部接触点结束后才识别下一次操作；手势取消或窗口失焦时同样不补发点击。
 
-use std::time::{Duration, Instant};
+use crate::Instant;
+use std::time::Duration;
 
 use winit::dpi::PhysicalPosition;
 use winit::event::{DeviceId, MouseButton, MouseScrollDelta, Touch, TouchPhase};

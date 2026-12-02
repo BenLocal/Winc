@@ -36,62 +36,70 @@ impl Relay {
 
     /// 建立通道并开始接受连接；`id` 是命令的请求号。
     pub(super) fn open(id: u32, job: &Arc<Job>, output: &Output) -> io::Result<Self> {
-        let done = Arc::new(AtomicBool::new(false));
-        #[cfg(unix)]
-        let (relay, accept) = {
-            use std::os::unix::fs::DirBuilderExt;
+        #[cfg(not(any(unix, windows)))]
+        {
+            let _ = (id, job, output);
+            return Err(io::ErrorKind::Unsupported.into());
+        }
+        #[cfg(any(unix, windows))]
+        {
+            let done = Arc::new(AtomicBool::new(false));
+            #[cfg(unix)]
+            let (relay, accept) = {
+                use std::os::unix::fs::DirBuilderExt;
 
-            let name = format!("winc-ask-{}-{id}", std::process::id());
-            let dir = std::env::temp_dir().join(name);
-            std::fs::DirBuilder::new().mode(0o700).create(&dir)?;
-            let socket = dir.join("ask");
-            let listener = std::os::unix::net::UnixListener::bind(&socket)?;
-            let relay = Self {
-                address: socket.into_os_string(),
-                done: Arc::clone(&done),
-                dir,
+                let name = format!("winc-ask-{}-{id}", std::process::id());
+                let dir = std::env::temp_dir().join(name);
+                std::fs::DirBuilder::new().mode(0o700).create(&dir)?;
+                let socket = dir.join("ask");
+                let listener = std::os::unix::net::UnixListener::bind(&socket)?;
+                let relay = Self {
+                    address: socket.into_os_string(),
+                    done: Arc::clone(&done),
+                    dir,
+                };
+                let accept = move || {
+                    listener
+                        .accept()
+                        .map(|(stream, _)| (stream, None::<String>))
+                };
+                (relay, accept)
             };
-            let accept = move || {
-                listener
-                    .accept()
-                    .map(|(stream, _)| (stream, None::<String>))
+            #[cfg(windows)]
+            let (relay, accept) = {
+                let listener = std::net::TcpListener::bind(("127.0.0.1", 0))?;
+                let local = listener.local_addr()?;
+                let token = token();
+                let relay = Self {
+                    address: format!("{local} {token}").into(),
+                    done: Arc::clone(&done),
+                    local,
+                };
+                let accept = move || {
+                    listener
+                        .accept()
+                        .map(|(stream, _)| (stream, Some(token.clone())))
+                };
+                (relay, accept)
             };
-            (relay, accept)
-        };
-        #[cfg(windows)]
-        let (relay, accept) = {
-            let listener = std::net::TcpListener::bind(("127.0.0.1", 0))?;
-            let local = listener.local_addr()?;
-            let token = token();
-            let relay = Self {
-                address: format!("{local} {token}").into(),
-                done: Arc::clone(&done),
-                local,
-            };
-            let accept = move || {
-                listener
-                    .accept()
-                    .map(|(stream, _)| (stream, Some(token.clone())))
-            };
-            (relay, accept)
-        };
-        let (job, output) = (Arc::clone(job), Arc::clone(output));
-        thread::spawn(move || {
-            let mut ticket = 0;
-            // 等连接时不轮询：通道关闭时自己连上来一次，把这里唤醒（见 `Drop`）。
-            while let Ok((stream, token)) = accept() {
-                if done.load(Ordering::Relaxed) {
-                    return;
+            let (job, output) = (Arc::clone(job), Arc::clone(output));
+            thread::spawn(move || {
+                let mut ticket = 0;
+                // 等连接时不轮询：通道关闭时自己连上来一次，把这里唤醒（见 `Drop`）。
+                while let Ok((stream, token)) = accept() {
+                    if done.load(Ordering::Relaxed) {
+                        return;
+                    }
+                    ticket += 1;
+                    let (job, output) = (Arc::clone(&job), Arc::clone(&output));
+                    // 每次提问各用一个线程：等用户答复期间不耽误别的提问。
+                    thread::spawn(move || {
+                        let _ = relay_one(stream, token.as_deref(), (id, ticket), &job, &output);
+                    });
                 }
-                ticket += 1;
-                let (job, output) = (Arc::clone(&job), Arc::clone(&output));
-                // 每次提问各用一个线程：等用户答复期间不耽误别的提问。
-                thread::spawn(move || {
-                    let _ = relay_one(stream, token.as_deref(), (id, ticket), &job, &output);
-                });
-            }
-        });
-        Ok(relay)
+            });
+            Ok(relay)
+        }
     }
 }
 
@@ -175,31 +183,39 @@ fn split_line(bytes: &[u8]) -> (&[u8], &[u8]) {
 ///
 /// 没有该环境变量，或无法连接、读写通道时返回对应的 `io::Error`。
 pub fn answer_from_server(prompt: &[u8]) -> io::Result<Option<Vec<u8>>> {
-    let address = std::env::var_os(crate::remote::ASKPASS_SOCKET)
-        .ok_or_else(|| io::Error::new(io::ErrorKind::NotFound, "no askpass socket"))?;
-    let mode = std::env::var_os("SSH_ASKPASS_PROMPT").unwrap_or_default();
-    let mut message = Vec::new();
-    #[cfg(unix)]
-    let mut stream = std::os::unix::net::UnixStream::connect(&address)?;
-    #[cfg(windows)]
-    let mut stream = {
-        let address = address.to_string_lossy();
-        let (local, token) = address
-            .split_once(' ')
-            .ok_or_else(|| io::Error::new(io::ErrorKind::InvalidInput, "bad askpass address"))?;
-        message.extend_from_slice(token.as_bytes());
+    #[cfg(not(any(unix, windows)))]
+    {
+        let _ = prompt;
+        return Err(io::ErrorKind::Unsupported.into());
+    }
+    #[cfg(any(unix, windows))]
+    {
+        let address = std::env::var_os(crate::remote::ASKPASS_SOCKET)
+            .ok_or_else(|| io::Error::new(io::ErrorKind::NotFound, "no askpass socket"))?;
+        let mode = std::env::var_os("SSH_ASKPASS_PROMPT").unwrap_or_default();
+        let mut message = Vec::new();
+        #[cfg(unix)]
+        let mut stream = std::os::unix::net::UnixStream::connect(&address)?;
+        #[cfg(windows)]
+        let mut stream = {
+            let address = address.to_string_lossy();
+            let (local, token) = address.split_once(' ').ok_or_else(|| {
+                io::Error::new(io::ErrorKind::InvalidInput, "bad askpass address")
+            })?;
+            message.extend_from_slice(token.as_bytes());
+            message.push(b'\n');
+            std::net::TcpStream::connect(local)?
+        };
+        message.extend_from_slice(&crate::host_path::bytes(&mode));
         message.push(b'\n');
-        std::net::TcpStream::connect(local)?
-    };
-    message.extend_from_slice(&crate::host_path::bytes(&mode));
-    message.push(b'\n');
-    message.extend_from_slice(prompt);
-    stream.write_all(&message)?;
-    stream.shutdown(std::net::Shutdown::Write)?;
-    let mut reply = Vec::new();
-    stream.read_to_end(&mut reply)?;
-    Ok(match reply.split_first() {
-        Some((1, answer)) => Some(answer.to_vec()),
-        _ => None,
-    })
+        message.extend_from_slice(prompt);
+        stream.write_all(&message)?;
+        stream.shutdown(std::net::Shutdown::Write)?;
+        let mut reply = Vec::new();
+        stream.read_to_end(&mut reply)?;
+        Ok(match reply.split_first() {
+            Some((1, answer)) => Some(answer.to_vec()),
+            _ => None,
+        })
+    }
 }

@@ -5,10 +5,11 @@
 //! LaTeX 的预览由转换得到，块与原文的位置不对应，不支持拖动。拖动期间只改变绘制，放下后
 //! 由 `BlockMotion` 和 [`ItemMotion`] 从松手时的位置滑到新位置。
 
+use crate::Instant;
 use std::cell::RefCell;
 use std::collections::HashMap;
 use std::rc::Rc;
-use std::time::{Duration, Instant};
+use std::time::Duration;
 
 use cpui_render::Rect;
 use winc_preview::markdown::{Block, ListItems, Markdown, split_list_items};

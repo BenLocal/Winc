@@ -22,8 +22,8 @@ pub(super) use transfer::Transfers;
 use crate::app::scroll::set_scroll_line;
 use std::path::Path;
 
+use crate::Instant;
 use std::sync::mpsc::{Receiver, Sender, channel};
-use std::time::Instant;
 use winc_core::diff::{Pick, StageLine};
 use winc_core::{Lines, Selection, movement};
 

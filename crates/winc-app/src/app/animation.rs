@@ -6,7 +6,8 @@
 //! 文件树工具栏的收起动画目标随宽度连续变化，不使用时钟，见 `tool_fold.rs`；
 //! 开关 Git、终端模块时随之出现、消失的界面元素见 `presence.rs`。
 
-use std::time::{Duration, Instant};
+use crate::Instant;
+use std::time::Duration;
 
 use super::*;
 

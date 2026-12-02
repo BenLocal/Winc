@@ -1,8 +1,8 @@
 //! 自动换行的性能测量：开着自动换行、每一行都被断开时，在文件中间输入一个字符的耗时。
 
 use super::*;
+use crate::Instant;
 use crate::{Command, DocumentId};
-use std::time::Instant;
 
 /// 在临时文档上重复插入，打印每次插入的平均耗时（毫秒）。
 ///

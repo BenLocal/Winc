@@ -31,7 +31,7 @@ pub fn parse(wire: &[u8]) -> io::Result<Wire> {
     if wire.first() != Some(&b'/') || wire.contains(&0) {
         return Err(invalid("path must be absolute"));
     }
-    #[cfg(unix)]
+    #[cfg(not(windows))]
     return Ok(Wire::Path(PathBuf::from(os_string(wire)?)));
     #[cfg(windows)]
     return windows::parse(wire);
@@ -52,18 +52,17 @@ pub fn native(wire: &[u8]) -> io::Result<PathBuf> {
 /// 把主机上的绝对路径换算为协议中的写法；不是绝对路径时把分隔符换成 `/`，用于符号链接中的相对
 /// 目标。
 pub fn wire(path: &Path) -> Vec<u8> {
-    #[cfg(unix)]
+    #[cfg(not(windows))]
     return bytes(path.as_os_str());
     #[cfg(windows)]
     return windows::wire(path);
 }
 
-/// 返回名字或参数在协议中的字节：Unix 上按原样，Windows 上按 UTF-8（无法表示的字符换成
-/// U+FFFD）。
+/// 返回名字或参数在协议中的字节：Unix 上按原样，其他平台按 UTF-8（无法表示的字符换成 U+FFFD）。
 pub fn bytes(text: &OsStr) -> Vec<u8> {
     #[cfg(unix)]
     return std::os::unix::ffi::OsStrExt::as_bytes(text).to_vec();
-    #[cfg(windows)]
+    #[cfg(not(unix))]
     return text.to_string_lossy().into_owned().into_bytes();
 }
 
@@ -71,11 +70,11 @@ pub fn bytes(text: &OsStr) -> Vec<u8> {
 ///
 /// # Errors
 ///
-/// Windows 主机上不是 UTF-8 时返回 [`io::ErrorKind::InvalidInput`]：那里的名字是 UTF-16。
+/// 非 Unix 主机上不是 UTF-8 时返回 [`io::ErrorKind::InvalidInput`]。
 pub fn os_string(bytes: &[u8]) -> io::Result<OsString> {
     #[cfg(unix)]
     return Ok(std::os::unix::ffi::OsStringExt::from_vec(bytes.to_vec()));
-    #[cfg(windows)]
+    #[cfg(not(unix))]
     return std::str::from_utf8(bytes)
         .map(OsString::from)
         .map_err(|_| invalid("text is not UTF-8"));

@@ -1,8 +1,8 @@
 //! `background` 模块的测试：线程复用与空闲退出、任务互相等待不死锁、`split` 的结果顺序，以及
 //! 没有帮手时由调用线程完成。
 
+use crate::Instant;
 use std::sync::mpsc;
-use std::time::Instant;
 
 use super::*;
 

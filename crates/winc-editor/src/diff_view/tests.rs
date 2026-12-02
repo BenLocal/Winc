@@ -276,7 +276,7 @@ mod measure {
                 DiffSide::new("b", &new, None, language),
             );
             let mut rope = Rope::from_str(&new);
-            let start = std::time::Instant::now();
+            let start = crate::Instant::now();
             for i in 0..20 {
                 rope.insert(
                     rope.line_to_char(n / 2) + 4,

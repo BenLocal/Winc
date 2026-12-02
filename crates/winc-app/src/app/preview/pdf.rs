@@ -845,10 +845,10 @@ impl App {
     #[cfg(all(test, any(target_os = "macos", windows)))]
     pub(crate) fn wait_for_pdf(&mut self) {
         self.advance_pdf();
-        let deadline = std::time::Instant::now() + std::time::Duration::from_secs(10);
+        let deadline = crate::Instant::now() + std::time::Duration::from_secs(10);
         let busy =
             |pdf: &PdfPreview| pdf.is_busy() || (pdf.requests.is_some() && pdf.outline.is_none());
-        while busy(&self.preview.pdf) && std::time::Instant::now() < deadline {
+        while busy(&self.preview.pdf) && crate::Instant::now() < deadline {
             std::thread::sleep(std::time::Duration::from_millis(5));
             self.poll_pdf();
         }

@@ -3352,9 +3352,12 @@ dependencies = [
  "security-framework",
  "sha2",
  "unicode-segmentation",
+ "wasm-bindgen",
  "wayland-backend",
  "wayland-client",
  "wayland-protocols",
+ "web-sys",
+ "web-time",
  "winc-backend",
  "winc-config",
  "winc-core",
@@ -3382,6 +3385,7 @@ name = "winc-backend"
 version = "0.0.0"
 dependencies = [
  "libc",
+ "web-time",
  "windows-sys 0.59.0",
 ]
 
@@ -3401,6 +3405,7 @@ dependencies = [
  "ropey",
  "unicode-segmentation",
  "unicode-width",
+ "web-time",
  "winc-emoji",
 ]
 
@@ -3418,6 +3423,7 @@ dependencies = [
  "png",
  "regex",
  "ropey",
+ "web-time",
  "winc-backend",
  "winc-config",
  "winc-core",
@@ -3553,6 +3559,15 @@ dependencies = [
  "notify",
  "winc-backend",
  "winc-config",
+]
+
+[[package]]
+name = "winc-web"
+version = "0.0.0"
+dependencies = [
+ "wasm-bindgen",
+ "web-sys",
+ "winc-app",
 ]
 
 [[package]]

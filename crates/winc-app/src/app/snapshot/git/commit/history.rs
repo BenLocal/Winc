@@ -171,7 +171,7 @@ fn history_lists_the_branch_and_its_upstream_below_the_changes() {
     // 第一次按下可能就地读取 Git，耗时超过连击的间隔：第二次按下紧接着第一次（见
     // `double_click`）。
     if let Some(last) = &mut app.pointer.last_click {
-        last.at = std::time::Instant::now();
+        last.at = crate::Instant::now();
     }
     app.press_commit(target);
     let view = app.editor.active().unwrap().log.as_deref().unwrap();
@@ -360,7 +360,7 @@ fn history_follows_new_commits_and_hides_without_any() {
 fn shoot_commit_history() {
     let rested = || {
         Some(
-            std::time::Instant::now()
+            crate::Instant::now()
                 - crate::theme::TOOLTIP_DELAY
                 - crate::app::animation::TOOLTIP_FADE,
         )

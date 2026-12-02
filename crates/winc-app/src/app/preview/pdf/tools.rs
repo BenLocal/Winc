@@ -1,7 +1,8 @@
 //! PDF 预览右下角工具栏的自动隐藏：打开文档时显示，空闲 [`TOOLS_IDLE`] 后淡出，指针移到工具栏
 //! 附近（[`TOOLS_REACH`]）时淡入，停在附近期间一直显示。
 
-use std::time::{Duration, Instant};
+use crate::Instant;
+use std::time::Duration;
 
 use cpui_render::Rect;
 

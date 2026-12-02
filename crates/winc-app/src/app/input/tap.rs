@@ -1,6 +1,7 @@
 //! 连按两次同一个修饰键（如 Shift）：单按修饰键后松开记作一次，两次构成键位表中的组合键。
 
-use std::time::{Duration, Instant};
+use crate::Instant;
+use std::time::Duration;
 
 use winit::event::{ElementState, KeyEvent};
 use winit::keyboard::{Key, NamedKey};

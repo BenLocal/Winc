@@ -13,13 +13,14 @@ mod walk;
 pub use replace::*;
 use walk::*;
 
+use crate::Instant;
 use std::cmp::Ordering;
 use std::collections::{HashMap, HashSet};
 use std::path::{Path, PathBuf};
 use std::sync::atomic::AtomicBool;
 use std::sync::mpsc::{self, Receiver, TryRecvError};
 use std::sync::{Arc, Mutex, PoisonError, atomic::Ordering::Relaxed};
-use std::time::{Duration, Instant};
+use std::time::Duration;
 
 use ropey::Rope;
 use winc_search::{Budget, Filter, Matcher, Searcher};

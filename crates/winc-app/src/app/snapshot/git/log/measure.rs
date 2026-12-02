@@ -8,7 +8,7 @@ use super::*;
 #[test]
 #[ignore = "测量，手动运行"]
 fn measure_log_scroll() {
-    use std::time::Instant;
+    use crate::Instant;
     let repo = std::env::var_os("WINC_MEASURE_REPO")
         .map(PathBuf::from)
         .unwrap_or_else(|| PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../.."));

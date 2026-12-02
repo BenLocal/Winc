@@ -5,8 +5,9 @@
 //! 提示超过 [`MAX_SHOWN`] 条时，最早的一条有期限的提示提前收起。没有来源的提示记入历史；警告
 //! 和出错未经查看即收起时记为错过。时刻和动画时钟由调用方传入。
 
+use crate::Instant;
 use std::collections::VecDeque;
-use std::time::{Duration, Instant};
+use std::time::Duration;
 
 use super::{NoticeAction, NoticeKind};
 use crate::app::animation::Clock;

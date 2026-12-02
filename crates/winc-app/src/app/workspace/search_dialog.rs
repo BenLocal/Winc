@@ -7,8 +7,8 @@
 
 mod rows;
 
+use crate::Instant;
 use std::path::PathBuf;
-use std::time::Instant;
 
 use cpui_render::Rect;
 use winc_editor::{ProjectSearch, Query};

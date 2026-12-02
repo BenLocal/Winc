@@ -602,7 +602,7 @@ fn trash_name() -> &'static str {
 pub(super) fn double_click(app: &mut App, at: (f32, f32)) {
     click(app, at);
     if let Some(last) = &mut app.pointer.last_click {
-        last.at = std::time::Instant::now();
+        last.at = crate::Instant::now();
     }
     click(app, at);
 }

@@ -4,7 +4,7 @@
 //! 改动经文档事务应用，不经过键入的路径：撤销一次恢复原文和原来的全部选区，重做恢复改写后
 //! 的选区。文档只读、过大，或改写会改变文档的块结构时不改动原文，也不播放放下的过渡。
 
-use std::time::Instant;
+use crate::Instant;
 
 use winc_core::{Change, EditKind, Lines, Selection, Transaction};
 use winc_editor::EDIT_LIMIT;

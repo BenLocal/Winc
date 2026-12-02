@@ -80,8 +80,8 @@ fn a_folder_of_repositories_can_switch_between_them() {
     // 每个位置都能看到分支和改动数：另一个仓库改一个文件，后台读到以后显示。
     std::fs::write(b.join("src/main.rs"), "fn changed() {}\n").unwrap();
     app.git_discover();
-    let deadline = std::time::Instant::now() + std::time::Duration::from_secs(10);
-    while std::time::Instant::now() < deadline && app.place_state(&b).changes == 0 {
+    let deadline = crate::Instant::now() + std::time::Duration::from_secs(10);
+    while crate::Instant::now() < deadline && app.place_state(&b).changes == 0 {
         std::thread::sleep(std::time::Duration::from_millis(20));
     }
     let state = app.place_state(&b);
@@ -136,8 +136,8 @@ fn the_log_follows_the_repository_and_file_histories_stay() {
     assert_eq!(app.git.root.as_ref(), Some(&a));
 
     let settle = |app: &mut App, done: &dyn Fn(&App) -> bool| {
-        let deadline = std::time::Instant::now() + std::time::Duration::from_secs(10);
-        while std::time::Instant::now() < deadline && !done(app) {
+        let deadline = crate::Instant::now() + std::time::Duration::from_secs(10);
+        while crate::Instant::now() < deadline && !done(app) {
             paint(app);
             std::thread::sleep(std::time::Duration::from_millis(10));
         }
@@ -397,7 +397,7 @@ fn shoot_context_bar() {
         let commit = app.sidebar_tabs()[2].0;
         app.on_mouse_move(commit.x + 4.0, commit.y + 4.0);
         app.overlays.tooltip.since = Some(
-            std::time::Instant::now()
+            crate::Instant::now()
                 - crate::theme::TOOLTIP_DELAY
                 - crate::app::animation::TOOLTIP_FADE,
         );
@@ -474,7 +474,7 @@ fn broken_repositories_explain_why_instead_of_loading_forever() {
 #[test]
 #[ignore]
 fn measure_git_costs() {
-    use std::time::Instant;
+    use crate::Instant;
     // 先克隆再测：本仓库可能正开在另一个 winc 窗口中，直接打开时会被转交给该窗口。
     let source =
         winc_config::files::canonicalize(Path::new(env!("CARGO_MANIFEST_DIR")).join("../.."))
@@ -658,8 +658,8 @@ fn nested_repositories(name: &str) -> Option<(App, PathBuf)> {
     }
     let mut app = app_with(&dir, false);
     app.settings_toggle(Setting::GitModule);
-    let deadline = std::time::Instant::now() + std::time::Duration::from_secs(10);
-    while app.git.repositories.len() < 3 && std::time::Instant::now() < deadline {
+    let deadline = crate::Instant::now() + std::time::Duration::from_secs(10);
+    while app.git.repositories.len() < 3 && crate::Instant::now() < deadline {
         app.poll_git();
         std::thread::sleep(std::time::Duration::from_millis(10));
     }
@@ -730,8 +730,8 @@ fn shoot_location_picker() {
     paint(&mut app);
     app.git_discover();
     let b = dir.join("group/b");
-    let deadline = std::time::Instant::now() + std::time::Duration::from_secs(10);
-    while std::time::Instant::now() < deadline && app.place_state(&b).changes == 0 {
+    let deadline = crate::Instant::now() + std::time::Duration::from_secs(10);
+    while crate::Instant::now() < deadline && app.place_state(&b).changes == 0 {
         std::thread::sleep(std::time::Duration::from_millis(10));
     }
     shoot(&mut app, "git-context");
@@ -753,8 +753,8 @@ fn switching_back_shows_the_kept_stashes_and_fold_states_at_once() {
     git_in(&a, &["stash", "-q"]);
     app.run_action(Action::ShowCommit);
     app.git_refresh();
-    let deadline = std::time::Instant::now() + std::time::Duration::from_secs(10);
-    while app.git.stashes.is_empty() && std::time::Instant::now() < deadline {
+    let deadline = crate::Instant::now() + std::time::Duration::from_secs(10);
+    while app.git.stashes.is_empty() && crate::Instant::now() < deadline {
         app.poll_git();
         std::thread::sleep(std::time::Duration::from_millis(10));
     }

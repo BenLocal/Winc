@@ -3,8 +3,9 @@
 //! 文件中任意位置的 `@名字 = 值` 定义变量，请求中的 `{{名字}}` 替换为它的值；没有定义的变量
 //! 保留原样。请求行是 `方法 网址 [协议版本]`，只写网址时为 `GET`。
 
+use crate::Instant;
 use std::process::{Command, Stdio};
-use std::time::{Duration, Instant};
+use std::time::Duration;
 
 use ropey::Rope;
 

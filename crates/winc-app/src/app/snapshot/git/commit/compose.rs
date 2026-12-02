@@ -313,8 +313,8 @@ fn commit_and_sync_pulls_then_pushes() {
     };
     // 提交、拉取和推送依次在后台进行：等到远端出现这次提交，最长 10 秒。
     let want = ["本地的提交", "upstream", "first"];
-    let deadline = std::time::Instant::now() + std::time::Duration::from_secs(10);
-    while pushed() != want && std::time::Instant::now() < deadline {
+    let deadline = crate::Instant::now() + std::time::Duration::from_secs(10);
+    while pushed() != want && crate::Instant::now() < deadline {
         app.poll_commit();
         app.poll_branch_ops();
         std::thread::sleep(std::time::Duration::from_millis(10));

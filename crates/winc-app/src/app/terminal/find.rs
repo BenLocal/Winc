@@ -7,7 +7,8 @@
 //!
 //! 查找条浮在内容区右上角。焦点离开时查找条保持打开，× 或查找条内的 Esc 关闭。
 
-use std::time::{Duration, Instant};
+use crate::Instant;
+use std::time::Duration;
 
 use winit::event::KeyEvent;
 use winit::keyboard::{Key, NamedKey};

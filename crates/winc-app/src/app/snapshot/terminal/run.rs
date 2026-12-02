@@ -411,10 +411,10 @@ fn a_configuration_runs_in_a_real_terminal() {
         })
     };
     let wait = |app: &mut App, done: &dyn Fn(&App) -> bool| {
-        let deadline = std::time::Instant::now() + std::time::Duration::from_secs(20);
+        let deadline = crate::Instant::now() + std::time::Duration::from_secs(20);
         while !done(app) {
             assert!(
-                std::time::Instant::now() < deadline,
+                crate::Instant::now() < deadline,
                 "等太久了，屏幕上是：\n{}",
                 screen(app)
             );

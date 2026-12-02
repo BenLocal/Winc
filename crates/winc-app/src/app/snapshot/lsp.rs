@@ -1,6 +1,7 @@
 //! 通过真实子进程管道测试语言服务器的应用集成，并提供离屏截图。
 
-use std::time::{Duration, Instant};
+use crate::Instant;
+use std::time::Duration;
 
 use winc_i18n::t;
 

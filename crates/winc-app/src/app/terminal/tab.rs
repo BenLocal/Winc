@@ -5,8 +5,8 @@
 //! 清屏以后行号全部重来（帧的 `full`），选区和缓存一起清掉；网格上的行按「显示行」数，折起的命令块
 //! 只占一行（[`ViewRow`]），`scroll` 是往上翻的显示行数。
 
+use crate::Instant;
 use std::collections::BTreeMap;
-use std::time::Instant;
 
 use winc_pty::protocol::{Attrs, Block, Cursor, Frame, Line, Modes, Size};
 use winc_pty::width::cells;

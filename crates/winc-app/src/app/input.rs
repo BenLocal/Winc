@@ -59,6 +59,21 @@ impl App {
     }
 }
 
+/// 返回不带修饰键影响的逻辑按键；`wasm32` 上 `winit` 不提供 `modifier_supplement`，退回 `logical_key`。
+pub(in crate::app) fn key_without_modifiers(
+    event: &winit::event::KeyEvent,
+) -> winit::keyboard::Key {
+    #[cfg(not(target_arch = "wasm32"))]
+    {
+        use winit::platform::modifier_supplement::KeyEventExtModifierSupplement;
+        event.key_without_modifiers()
+    }
+    #[cfg(target_arch = "wasm32")]
+    {
+        event.logical_key.clone()
+    }
+}
+
 /// 覆盖在界面之上的浮层：右键菜单、快速打开、对话框、提示框和悬停提示。
 pub(crate) struct Overlays {
     /// 新建工作树对话框；未打开时为 `None`。

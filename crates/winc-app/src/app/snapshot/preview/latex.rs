@@ -33,9 +33,9 @@ fn paper() -> String {
 
 /// 等找完 TeX（没有找到）、换成阅读视图，再排好版。
 fn settle_without_tex(app: &mut App) {
-    let deadline = std::time::Instant::now() + std::time::Duration::from_secs(10);
+    let deadline = crate::Instant::now() + std::time::Duration::from_secs(10);
     while app.latex_waiting() {
-        assert!(std::time::Instant::now() < deadline, "仍在等编译");
+        assert!(crate::Instant::now() < deadline, "仍在等编译");
         std::thread::sleep(std::time::Duration::from_millis(5));
         app.advance_previews();
     }
@@ -198,9 +198,9 @@ fn fake_latexmk(dir: &std::path::Path) -> std::path::PathBuf {
 fn wait_for_latex(app: &mut App) {
     app.advance_previews();
     // 真的 TeX 第一次编译要下载宏包，留足时间。
-    let deadline = std::time::Instant::now() + std::time::Duration::from_secs(300);
+    let deadline = crate::Instant::now() + std::time::Duration::from_secs(300);
     while app.preview.latex.running() {
-        assert!(std::time::Instant::now() < deadline, "编译没有结束");
+        assert!(crate::Instant::now() < deadline, "编译没有结束");
         std::thread::sleep(std::time::Duration::from_millis(10));
         app.advance_previews();
         paint(app);
@@ -233,14 +233,10 @@ fn compiled_pdfs_replace_the_reading_view() {
     assert!(app.latex_pdf().is_none() && app.latex_waiting());
     assert!(crate::app::preview::markdown::shown_area(&app).is_none());
     app.advance_previews();
-    let deadline = std::time::Instant::now() + std::time::Duration::from_secs(10);
+    let deadline = crate::Instant::now() + std::time::Duration::from_secs(10);
     while !(app.latex_status()).is_some_and(|(text, _)| text.contains("下载宏包 tcolorbox.sty"))
     {
-        assert!(
-            std::time::Instant::now() < deadline,
-            "{:?}",
-            app.latex_status()
-        );
+        assert!(crate::Instant::now() < deadline, "{:?}", app.latex_status());
         std::thread::sleep(std::time::Duration::from_millis(5));
         app.advance_previews();
     }

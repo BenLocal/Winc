@@ -4,9 +4,10 @@
 //! 后台获取不经过输入请求（没有 askpass）：需要密码或口令的远程直接失败，不弹出询问，也不提示。
 //! 窗口完全看不见、有其他操作在进行时不获取，下一个周期再试。
 
+use crate::Instant;
 use std::sync::Arc;
 use std::sync::atomic::{AtomicBool, Ordering};
-use std::time::{Duration, Instant};
+use std::time::Duration;
 
 use crate::app::{App, UserEvent};
 use crate::askpass::Listener;

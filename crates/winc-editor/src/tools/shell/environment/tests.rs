@@ -53,7 +53,7 @@ fn a_fake_login_shell_is_asked_and_waited_for() {
     // 一直不退出的 shell（例如 `.zshrc` 在等待输入，或用 `exec` 启动了交互式程序）：
     // 到时间即放弃。
     let stuck = fake_tool(&dir, "stuck", "sleep 30");
-    let started = std::time::Instant::now();
+    let started = crate::Instant::now();
     assert!(login_shell(stuck.as_os_str(), Duration::from_millis(300)).is_err());
     assert!(started.elapsed() < Duration::from_secs(3));
     // 只打印了其他内容，没有打印环境：应返回错误。

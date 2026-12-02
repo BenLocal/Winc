@@ -96,7 +96,7 @@ fn readme(name: &str, dark: bool, mode: PreviewMode) -> (App, PathBuf) {
 fn rest_on_toc(app: &mut App, x: f32, y: f32) {
     app.on_mouse_move(x, y);
     let delay = crate::theme::TOC_HOVER_DELAY;
-    app.preview.markdown.toc_rest = Some(std::time::Instant::now() - delay);
+    app.preview.markdown.toc_rest = Some(crate::Instant::now() - delay);
 }
 
 fn settle(app: &mut App) {
@@ -718,10 +718,10 @@ fn time_mermaid() {
         paint(&mut app);
         app.set_preview_mode(PreviewMode::Preview);
         app.wait_for_markdown();
-        let started = std::time::Instant::now();
+        let started = crate::Instant::now();
         paint(&mut app);
         eprintln!("mermaid 第一次排版 {:?}", started.elapsed());
-        let started = std::time::Instant::now();
+        let started = crate::Instant::now();
         for i in 0..50 {
             app.preview.markdown.scroll_to((i * 173) as f32);
             paint(&mut app);

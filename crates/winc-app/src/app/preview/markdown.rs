@@ -215,7 +215,7 @@ pub(crate) struct MarkdownPreview {
     pub toc_fade: Option<crate::app::animation::Clock>,
     /// 鼠标进入标题指示条的时刻，满 `TOC_HOVER_DELAY` 后列表展开；
     /// 不在指示条和标题列表上时为 `None`。
-    pub toc_rest: Option<std::time::Instant>,
+    pub toc_rest: Option<crate::Instant>,
     /// 本次停留是否已展开标题列表。
     pub toc_shown: bool,
     /// 鼠标进入（`true`）或离开（`false`）标题指示条时指示条加深、变淡的时钟；不在过渡中时为
@@ -704,7 +704,7 @@ impl App {
         md.pending = Some(revision);
         let (sender, proxy) = (md.sender.clone(), self.link.proxy.clone());
         winc_editor::background::spawn(move || {
-            let started = std::time::Instant::now();
+            let started = crate::Instant::now();
             let text = reading.map_or_else(|| rope.to_string(), |text| text.to_string());
             let (parsed, lines) = if latex {
                 let converted = winc_preview::latex::to_markdown(&text);
@@ -765,7 +765,7 @@ impl App {
         if md.cost.is_none_or(|c| c > INLINE_PARSE) {
             return false;
         }
-        let started = std::time::Instant::now();
+        let started = crate::Instant::now();
         let text = rope.to_string();
         let parsed = markdown::parse(&text).with_blank_lines(&text);
         md.cost = Some(started.elapsed());

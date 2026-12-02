@@ -3,8 +3,8 @@
 //! 列表只含前台窗格的标签页，按最近成为当前标签页的先后排列。从命令面板打开时没有按住的
 //! 修饰键，按回车切换。
 
+use crate::app::input::key_without_modifiers;
 use winit::keyboard::{Key, ModifiersState, NamedKey};
-use winit::platform::modifier_supplement::KeyEventExtModifierSupplement;
 
 use super::*;
 use crate::keymap::{self, Action, Context, Lookup};
@@ -149,7 +149,7 @@ impl App {
     ///
     /// 按编辑区的范围查找：列表打开期间，从哪个区域打开的都按同一组键移动。
     fn switch_key(&self, key: &Key, event: &winit::event::KeyEvent) -> Option<bool> {
-        let base = match event.key_without_modifiers() {
+        let base = match key_without_modifiers(event) {
             Key::Character(s) => s.to_lowercase(),
             _ => String::new(),
         };

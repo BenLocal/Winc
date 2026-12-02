@@ -2,7 +2,8 @@
 //!
 //! 选中候选的说明卡片及其延迟获取见 `doc`。
 
-use std::time::{Duration, Instant};
+use crate::Instant;
+use std::time::Duration;
 
 use ropey::Rope;
 use winc_core::{EditKind, Selection, Transaction};

@@ -57,7 +57,26 @@ impl ApplicationHandler<UserEvent> for App {
             .with_inner_size(LogicalSize::new(width, height))
             .with_min_inner_size(LogicalSize::new(MIN_WIDTH, MIN_HEIGHT))
             .with_theme(theme)
-            .with_visible(false);
+            .with_visible(cfg!(target_arch = "wasm32"));
+        #[cfg(target_arch = "wasm32")]
+        {
+            use wasm_bindgen::JsCast;
+            use winit::platform::web::WindowAttributesExtWebSys;
+            if let Some(browser) = web_sys::window() {
+                if let (Ok(w), Ok(h)) = (browser.inner_width(), browser.inner_height())
+                    && let (Some(w), Some(h)) = (w.as_f64(), h.as_f64())
+                    && w > 0.0
+                    && h > 0.0
+                {
+                    attributes = attributes.with_inner_size(LogicalSize::new(w, h));
+                }
+                let canvas = browser
+                    .document()
+                    .and_then(|doc| doc.get_element_by_id("winc-canvas"))
+                    .and_then(|el| el.dyn_into::<web_sys::HtmlCanvasElement>().ok());
+                attributes = attributes.with_canvas(canvas).with_append(true);
+            }
+        }
         if let (Some(frame), Some(placed)) = (frame, placed) {
             // Windows 上窗口在遮蔽之后最大化（见下文 `show_cloaked`）。
             attributes = attributes.with_maximized(frame.maximized && cfg!(not(windows)));
