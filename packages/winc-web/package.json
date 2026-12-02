@@ -1,0 +1,23 @@
+{
+  "name": "@winc/web",
+  "version": "0.1.0",
+  "description": "Browser SDK for Winc WebAssembly editor",
+  "type": "module",
+  "main": "./src/index.js",
+  "types": "./src/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./src/index.d.ts",
+      "import": "./src/index.js"
+    }
+  },
+  "files": [
+    "src/",
+    "pkg/"
+  ],
+  "scripts": {
+    "build:wasm": "cargo build --manifest-path ../../Cargo.toml --target wasm32-unknown-unknown -p winc-web && wasm-bindgen --target web --out-dir ./pkg ../../target/wasm32-unknown-unknown/debug/winc_web.wasm",
+    "build:wasm:release": "cargo build --manifest-path ../../Cargo.toml --target wasm32-unknown-unknown -p winc-web --release && wasm-bindgen --target web --out-dir ./pkg ../../target/wasm32-unknown-unknown/release/winc_web.wasm"
+  },
+  "license": "GPL-3.0-or-later"
+}

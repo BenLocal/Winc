@@ -8,3 +8,4 @@ docs/
 .claude/
 .codex/
 /web/pkg/
+/packages/winc-web/pkg/

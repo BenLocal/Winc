@@ -1,11 +1,11 @@
 {
-  "name": "winc-web",
+  "name": "winc-web-app",
   "version": "0.1.0",
   "private": true,
-  "description": "Winc browser frontend powered by WebAssembly (winc-web + cpui-render)",
+  "description": "Minimal static/dev host serving Winc Web (uses @winc/web)",
   "scripts": {
-    "build:wasm": "cargo build --manifest-path ../Cargo.toml --target wasm32-unknown-unknown -p winc-web && wasm-bindgen --target web --out-dir ./pkg ../target/wasm32-unknown-unknown/debug/winc_web.wasm",
-    "build:wasm:release": "cargo build --manifest-path ../Cargo.toml --target wasm32-unknown-unknown -p winc-web --release && wasm-bindgen --target web --out-dir ./pkg ../target/wasm32-unknown-unknown/release/winc_web.wasm",
+    "build:wasm": "npm --prefix ../packages/winc-web run build:wasm",
+    "build:wasm:release": "npm --prefix ../packages/winc-web run build:wasm:release",
     "dev": "node server.mjs"
   }
 }

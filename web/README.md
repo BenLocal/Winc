@@ -1,15 +1,13 @@
-# Winc Web
+# Winc Web Host
 
-Winc 的浏览器端 WebAssembly 前端工程（`crates/winc-web` + `cpui-render` `<canvas>` 2D + `winit` `spawn_app`）。
+最小化的静态宿主服务与入口页，业务与浏览器桥接逻辑均封装在 `packages/winc-web`（`@winc/web`）与 `crates/winc-web`。
 
-## 构建与运行
+## 启动
 
 ```bash
 cd web
-npm run build:wasm
+npm run build:wasm          # 或 npm run build:wasm:release
 npm run dev
 ```
 
-然后在浏览器打开 `http://localhost:8080`。
-
-> Release 构建请运行 `npm run build:wasm:release`。
+浏览器打开 `http://127.0.0.1:8080`。
