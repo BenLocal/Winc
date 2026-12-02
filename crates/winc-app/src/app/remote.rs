@@ -547,7 +547,7 @@ fn connect(
         done
     });
     let setup = Setup::begin(target, done);
-    std::thread::spawn(move || setup.run());
+    winc_editor::background::spawn(move || setup.run());
     Ok(())
 }
 

@@ -173,7 +173,7 @@ impl App {
         let (send, receive) = mpsc::channel();
         let proxy = self.link.proxy.clone();
         let stop = cancel.clone();
-        std::thread::spawn(move || {
+        winc_editor::background::spawn(move || {
             let result = http::send(&request, crate::web::curl(), &stop);
             if send.send(result).is_ok()
                 && let Some(proxy) = proxy

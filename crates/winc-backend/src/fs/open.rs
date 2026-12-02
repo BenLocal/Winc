@@ -35,6 +35,9 @@ const PREFIX: u32 = remote::MAX_READ - (4 << 10);
 enum Source {
     /// 本机上打开的文件。
     Local(std::fs::File),
+    /// 浏览器内存文件系统中的文件：路径与打开时的字节内容。
+    #[cfg(target_arch = "wasm32")]
+    Mem(std::path::PathBuf, Vec<u8>),
     /// 远端主机上的文件：连接目标和远端的路径。每次读取时按目标取用连接，重新连接之后
     /// 仍然可用。
     Remote(Target, Vec<u8>),
@@ -52,6 +55,8 @@ impl Opened {
                 file.rewind()?;
                 Ok(Box::new(file))
             }
+            #[cfg(target_arch = "wasm32")]
+            Source::Mem(_, bytes) => Ok(Box::new(io::Cursor::new(bytes.as_slice()))),
             Source::Remote(target, path) => Ok(Box::new(Sequential {
                 target,
                 path,
@@ -122,6 +127,8 @@ impl Handle {
     pub fn metadata(&self) -> io::Result<Metadata> {
         match &self.0 {
             Source::Local(file) => file.metadata().map(|m| Metadata::from(&m)),
+            #[cfg(target_arch = "wasm32")]
+            Source::Mem(path, _) => crate::memfs::metadata(path),
             Source::Remote(target, path) => remote::connection(target)?.metadata(path, true),
         }
     }
@@ -144,6 +151,15 @@ impl Handle {
                     let _ = (file, buf, offset);
                     Err(io::ErrorKind::Unsupported.into())
                 }
+            }
+            #[cfg(target_arch = "wasm32")]
+            Source::Mem(_, bytes) => {
+                let start = usize::try_from(offset)
+                    .unwrap_or(bytes.len())
+                    .min(bytes.len());
+                let count = (bytes.len() - start).min(buf.len());
+                buf[..count].copy_from_slice(&bytes[start..start + count]);
+                Ok(count)
             }
             Source::Remote(target, path) => {
                 let len = u32::try_from(buf.len()).unwrap_or(u32::MAX);
@@ -180,6 +196,8 @@ impl Handle {
     pub fn try_clone(&self) -> io::Result<Self> {
         Ok(Self(match &self.0 {
             Source::Local(file) => Source::Local(file.try_clone()?),
+            #[cfg(target_arch = "wasm32")]
+            Source::Mem(path, bytes) => Source::Mem(path.clone(), bytes.clone()),
             Source::Remote(target, path) => Source::Remote(target.clone(), path.clone()),
         }))
     }
@@ -215,14 +233,32 @@ pub fn open(path: impl AsRef<Path>, sniff: usize) -> io::Result<Opened> {
             prefix: (prefix, complete),
         });
     }
-    let mut file = std::fs::File::open(path)?;
-    let metadata = Metadata::from(&file.metadata()?);
-    let mut head = Vec::with_capacity(sniff);
-    (&mut file).take(sniff as u64).read_to_end(&mut head)?;
-    Ok(Opened {
-        metadata,
-        head,
-        source: Source::Local(file),
-        prefix: (Vec::new(), false),
-    })
+    #[cfg(target_arch = "wasm32")]
+    {
+        let metadata = crate::memfs::metadata(path)?;
+        if metadata.is_dir() {
+            return Err(io::ErrorKind::IsADirectory.into());
+        }
+        let bytes = crate::memfs::read(path)?;
+        let head = bytes[..bytes.len().min(sniff)].to_vec();
+        return Ok(Opened {
+            metadata,
+            head,
+            source: Source::Mem(path.to_path_buf(), bytes),
+            prefix: (Vec::new(), false),
+        });
+    }
+    #[cfg(not(target_arch = "wasm32"))]
+    {
+        let mut file = std::fs::File::open(path)?;
+        let metadata = Metadata::from(&file.metadata()?);
+        let mut head = Vec::with_capacity(sniff);
+        (&mut file).take(sniff as u64).read_to_end(&mut head)?;
+        Ok(Opened {
+            metadata,
+            head,
+            source: Source::Local(file),
+            prefix: (Vec::new(), false),
+        })
+    }
 }

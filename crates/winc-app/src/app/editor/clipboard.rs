@@ -234,6 +234,8 @@ impl Clipboard {
         self.whole_line = whole_line.then(|| text.clone());
         #[cfg(any(test, target_arch = "wasm32"))]
         {
+            #[cfg(target_arch = "wasm32")]
+            crate::web_bridge::notify_copy(&text);
             self.copied = Some(text);
             self.copied_html = None;
             self.copied_files.clear();

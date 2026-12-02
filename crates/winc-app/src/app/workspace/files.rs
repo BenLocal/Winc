@@ -1387,7 +1387,25 @@ impl App {
             });
         }
 
-        #[cfg(not(any(unix, windows)))]
+        #[cfg(target_arch = "wasm32")]
+        {
+            let _ = (name, dir);
+            let mode = match &kind {
+                Pick::OpenFolder
+                | Pick::FolderOf(_)
+                | Pick::WslFolder(_)
+                | Pick::WorktreeFolder
+                | Pick::AddFolder
+                | Pick::Download(_) => "folder",
+                Pick::SaveAs(_) | Pick::SaveProject | Pick::ExportSettings => "save",
+                _ => "file",
+            };
+            if !crate::web_bridge::request_pick(proxy, kind, mode) {
+                self.flash(t!("workspace-drop-to-open"));
+            }
+        }
+
+        #[cfg(not(any(unix, windows, target_arch = "wasm32")))]
         {
             let _ = (kind, name, dir, proxy);
             self.flash(t!("workspace-drop-to-open"));

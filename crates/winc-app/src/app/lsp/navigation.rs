@@ -170,7 +170,7 @@ impl App {
             return self.list_lsp_places(kind, name, read_previews(items));
         };
         let (sender, receiver) = mpsc::channel();
-        std::thread::spawn(move || {
+        winc_editor::background::spawn(move || {
             let _ = sender.send(read_previews(items));
             let _ = proxy.send_event(UserEvent::Definitions);
         });

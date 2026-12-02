@@ -11,6 +11,8 @@ mod escape;
 pub mod fs;
 pub mod host_path;
 pub mod local;
+#[cfg(target_arch = "wasm32")]
+pub mod memfs;
 mod path;
 pub mod remote;
 mod target;

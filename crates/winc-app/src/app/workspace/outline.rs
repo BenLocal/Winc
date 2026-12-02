@@ -492,7 +492,7 @@ impl App {
         };
         // `Rope` 的克隆只复制根节点的引用，代价与文件长度无关。
         let (sender, receiver) = mpsc::channel();
-        std::thread::spawn(move || {
+        winc_editor::background::spawn(move || {
             let items = symbols::symbols(&rope, language);
             let _ = sender.send((id, revision, items));
             let _ = proxy.send_event(UserEvent::Outline);

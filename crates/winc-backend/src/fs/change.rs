@@ -21,7 +21,12 @@ use crate::{locate, remote};
 pub fn create_dir(path: impl AsRef<Path>) -> io::Result<()> {
     let path = path.as_ref();
     match locate(path) {
-        None => std::fs::create_dir(path),
+        None => {
+            #[cfg(target_arch = "wasm32")]
+            return crate::memfs::create_dir(path, false);
+            #[cfg(not(target_arch = "wasm32"))]
+            std::fs::create_dir(path)
+        }
         Some(at) => remote::connection(&at.target)?.create_dir(&at.path, false),
     }
 }
@@ -34,7 +39,12 @@ pub fn create_dir(path: impl AsRef<Path>) -> io::Result<()> {
 pub fn create_dir_all(path: impl AsRef<Path>) -> io::Result<()> {
     let path = path.as_ref();
     match locate(path) {
-        None => std::fs::create_dir_all(path),
+        None => {
+            #[cfg(target_arch = "wasm32")]
+            return crate::memfs::create_dir(path, true);
+            #[cfg(not(target_arch = "wasm32"))]
+            std::fs::create_dir_all(path)
+        }
         Some(at) => remote::connection(&at.target)?.create_dir(&at.path, true),
     }
 }
@@ -51,15 +61,20 @@ pub fn create_new(path: impl AsRef<Path>, contents: &[u8]) -> io::Result<()> {
     if let Some(at) = locate(path) {
         return remote::connection(&at.target)?.create_new(&at.path, contents);
     }
-    let mut file = std::fs::OpenOptions::new()
-        .write(true)
-        .create_new(true)
-        .open(path)?;
-    if let Err(error) = file.write_all(contents) {
-        let _ = std::fs::remove_file(path);
-        return Err(error);
+    #[cfg(target_arch = "wasm32")]
+    return crate::memfs::create_new(path, contents);
+    #[cfg(not(target_arch = "wasm32"))]
+    {
+        let mut file = std::fs::OpenOptions::new()
+            .write(true)
+            .create_new(true)
+            .open(path)?;
+        if let Err(error) = file.write_all(contents) {
+            let _ = std::fs::remove_file(path);
+            return Err(error);
+        }
+        Ok(())
     }
-    Ok(())
 }
 
 /// 把 `contents` 写入 `path`，文件已存在时覆盖全部内容。
@@ -72,7 +87,12 @@ pub fn create_new(path: impl AsRef<Path>, contents: &[u8]) -> io::Result<()> {
 pub fn write(path: impl AsRef<Path>, contents: impl AsRef<[u8]>) -> io::Result<()> {
     let path = path.as_ref();
     match locate(path) {
-        None => std::fs::write(path, contents),
+        None => {
+            #[cfg(target_arch = "wasm32")]
+            return crate::memfs::save(path, contents.as_ref().to_vec()).map(|_| ());
+            #[cfg(not(target_arch = "wasm32"))]
+            std::fs::write(path, contents)
+        }
         Some(at) => remote::connection(&at.target)?.write(&at.path, contents.as_ref()),
     }
 }
@@ -85,7 +105,12 @@ pub fn write(path: impl AsRef<Path>, contents: impl AsRef<[u8]>) -> io::Result<(
 pub fn rename(from: impl AsRef<Path>, to: impl AsRef<Path>) -> io::Result<()> {
     let (from, to) = (from.as_ref(), to.as_ref());
     match remote::pair(from, to)? {
-        None => std::fs::rename(from, to),
+        None => {
+            #[cfg(target_arch = "wasm32")]
+            return crate::memfs::rename(from, to);
+            #[cfg(not(target_arch = "wasm32"))]
+            std::fs::rename(from, to)
+        }
         Some((connection, from, to)) => connection.rename(&from, &to),
     }
 }
@@ -121,7 +146,13 @@ pub fn copy_watched(
         return Err(io::ErrorKind::Interrupted.into());
     }
     let copied = match remote::pair(from, to)? {
-        None => std::fs::copy(from, to),
+        None => {
+            #[cfg(target_arch = "wasm32")]
+            let res = crate::memfs::copy(from, to);
+            #[cfg(not(target_arch = "wasm32"))]
+            let res = std::fs::copy(from, to);
+            res
+        }
         Some((connection, from, to)) => connection.copy(&from, &to),
     }?;
     watch(copied);
@@ -254,7 +285,12 @@ pub fn copy_symlink(from: impl AsRef<Path>, to: impl AsRef<Path>) -> io::Result<
 pub fn remove_file(path: impl AsRef<Path>) -> io::Result<()> {
     let path = path.as_ref();
     match locate(path) {
-        None => std::fs::remove_file(path),
+        None => {
+            #[cfg(target_arch = "wasm32")]
+            return crate::memfs::remove_file(path);
+            #[cfg(not(target_arch = "wasm32"))]
+            std::fs::remove_file(path)
+        }
         Some(at) => remote::connection(&at.target)?.remove_file(&at.path),
     }
 }

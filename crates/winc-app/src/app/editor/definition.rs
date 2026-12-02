@@ -494,7 +494,7 @@ impl App {
                 None => search.engine.results = filter_results(&filter, usages, results, &dirty),
                 Some(proxy) => {
                     let (sender, receiver) = mpsc::channel();
-                    std::thread::spawn(move || {
+                    winc_editor::background::spawn(move || {
                         let _ = sender.send(filter_results(&filter, usages, results, &dirty));
                         let _ = proxy.send_event(UserEvent::Definitions);
                     });

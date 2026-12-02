@@ -373,6 +373,12 @@ impl App {
         let Some(proxy) = self.link.proxy.clone() else {
             return;
         };
+        #[cfg(target_arch = "wasm32")]
+        {
+            let _ = proxy;
+            return;
+        }
+        #[cfg(not(target_arch = "wasm32"))]
         std::thread::spawn(move || {
             let _ = proxy.send_event(UserEvent::TerminalShells(detect()));
         });

@@ -33,20 +33,25 @@ const SKIP: [&str; 5] = ["PWD", "OLDPWD", "SHLVL", "_", "WINC_RESOLVING_ENVIRONM
 /// Windows 上图形程序继承的环境是完整的，同样直接使用。运行 shell 最多等待 [`SHELL_TIMEOUT`]，
 /// 取不到时回退到继承来的环境，并在 `PATH` 之后补上存在的常见安装目录。
 pub(super) fn resolve() -> Vars {
-    // Windows 上图形程序继承的就是完整环境，没有登录 shell 的概念。
-    if cfg!(not(unix)) || std::env::var_os("TERM").is_some() {
-        return std::env::vars_os().collect();
-    }
+    #[cfg(target_arch = "wasm32")]
+    return Vec::new();
+    #[cfg(not(target_arch = "wasm32"))]
+    {
+        // Windows 上图形程序继承的就是完整环境，没有登录 shell 的概念。
+        if cfg!(not(unix)) || std::env::var_os("TERM").is_some() {
+            return std::env::vars_os().collect();
+        }
 
-    let shell = std::env::var_os("SHELL")
-        .filter(|s| !s.is_empty())
-        .or_else(account_shell)
-        .unwrap_or_else(|| OsString::from("/bin/sh"));
-    match login_shell(&shell, SHELL_TIMEOUT) {
-        Ok(vars) => vars,
-        Err(e) => {
-            eprintln!("winc: 无法取得登录 shell 的环境（{e}），外部程序按默认的 PATH 找");
-            fallback()
+        let shell = std::env::var_os("SHELL")
+            .filter(|s| !s.is_empty())
+            .or_else(account_shell)
+            .unwrap_or_else(|| OsString::from("/bin/sh"));
+        match login_shell(&shell, SHELL_TIMEOUT) {
+            Ok(vars) => vars,
+            Err(e) => {
+                eprintln!("winc: 无法取得登录 shell 的环境（{e}），外部程序按默认的 PATH 找");
+                fallback()
+            }
         }
     }
 }

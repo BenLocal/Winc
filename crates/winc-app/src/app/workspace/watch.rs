@@ -171,22 +171,30 @@ impl App {
     ///
     /// 启动失败时没有监视，变化由 `check_disk` 在窗口重新获得焦点时检查。
     fn start_watcher(&mut self, folder: PathBuf) {
-        let Some(proxy) = self.link.proxy.clone() else {
-            return;
-        };
-        if self.disk.starting.contains(&folder) {
+        #[cfg(target_arch = "wasm32")]
+        {
+            let _ = folder;
             return;
         }
-        self.disk.starting.push(folder.clone());
-        let started = Arc::clone(&self.disk.started);
-        self.spawn_blocking_then(UserEvent::WatcherStarted, move || {
-            let wake = move || {
-                let _ = proxy.send_event(UserEvent::FilesChanged);
+        #[cfg(not(target_arch = "wasm32"))]
+        {
+            let Some(proxy) = self.link.proxy.clone() else {
+                return;
             };
-            let watcher = Watcher::start(&folder, wake).ok();
-            let mut started = started.lock().unwrap_or_else(PoisonError::into_inner);
-            started.push((folder, watcher));
-        });
+            if self.disk.starting.contains(&folder) {
+                return;
+            }
+            self.disk.starting.push(folder.clone());
+            let started = Arc::clone(&self.disk.started);
+            self.spawn_blocking_then(UserEvent::WatcherStarted, move || {
+                let wake = move || {
+                    let _ = proxy.send_event(UserEvent::FilesChanged);
+                };
+                let watcher = Watcher::start(&folder, wake).ok();
+                let mut started = started.lock().unwrap_or_else(PoisonError::into_inner);
+                started.push((folder, watcher));
+            });
+        }
     }
 
     /// 接收后台启动好的监视：打开的目录、附加的目录和展开的链接目录各归其位；期间不再需要

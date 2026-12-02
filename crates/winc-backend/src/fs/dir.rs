@@ -39,7 +39,11 @@ pub struct ReadDir {
 /// 目录项的来源。
 enum Entries {
     /// 本机的目录，逐项读取。部分系统上该类型有数百字节，装箱后两个变体大小相近。
+    #[cfg(not(target_arch = "wasm32"))]
     Local(Box<std::fs::ReadDir>),
+    /// 浏览器内存文件系统的目录项。
+    #[cfg(target_arch = "wasm32")]
+    Mem(std::vec::IntoIter<(OsString, Kind)>),
     /// 远端的目录，已随一次应答全部取回：名字（远端的原始字节）和种类。
     Remote(std::vec::IntoIter<(Vec<u8>, Kind)>),
 }
@@ -50,6 +54,7 @@ impl Iterator for ReadDir {
     fn next(&mut self) -> Option<Self::Item> {
         let dir = Arc::clone(&self.dir);
         match &mut self.entries {
+            #[cfg(not(target_arch = "wasm32"))]
             Entries::Local(entries) => Some(entries.next()?.and_then(|entry| {
                 Ok(Entry {
                     name: entry.file_name(),
@@ -57,6 +62,11 @@ impl Iterator for ReadDir {
                     dir,
                 })
             })),
+            #[cfg(target_arch = "wasm32")]
+            Entries::Mem(entries) => {
+                let (name, kind) = entries.next()?;
+                Some(Ok(Entry { name, kind, dir }))
+            }
             Entries::Remote(entries) => {
                 let (name, kind) = entries.next()?;
                 let name = crate::path::segment_name(&name);
@@ -74,7 +84,16 @@ impl Iterator for ReadDir {
 pub fn read_dir(path: impl AsRef<Path>) -> io::Result<ReadDir> {
     let path = path.as_ref();
     let entries = match locate(path) {
-        None => Entries::Local(Box::new(std::fs::read_dir(path)?)),
+        None => {
+            #[cfg(target_arch = "wasm32")]
+            {
+                Entries::Mem(crate::memfs::read_dir(path)?.into_iter())
+            }
+            #[cfg(not(target_arch = "wasm32"))]
+            {
+                Entries::Local(Box::new(std::fs::read_dir(path)?))
+            }
+        }
         Some(at) => {
             let entries = remote::connection(&at.target)?.read_dir(&at.path)?;
             Entries::Remote(entries.into_iter())

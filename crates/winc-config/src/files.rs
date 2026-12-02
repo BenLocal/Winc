@@ -112,12 +112,21 @@ pub fn canonicalize(path: impl AsRef<Path>) -> std::io::Result<PathBuf> {
     if winc_backend::is_remote(path.as_ref()) {
         return Ok(path.as_ref().to_path_buf());
     }
-    let path = std::fs::canonicalize(path)?;
-    Ok(if cfg!(windows) {
-        simplify_verbatim(path)
-    } else {
-        path
-    })
+    #[cfg(target_arch = "wasm32")]
+    {
+        let path = path.as_ref();
+        winc_backend::fs::metadata(path)?;
+        return Ok(path.to_path_buf());
+    }
+    #[cfg(not(target_arch = "wasm32"))]
+    {
+        let path = std::fs::canonicalize(path)?;
+        Ok(if cfg!(windows) {
+            simplify_verbatim(path)
+        } else {
+            path
+        })
+    }
 }
 
 /// 去掉 Windows 路径中不必要的 `\\?\` 前缀，见 [`canonicalize`]；去掉后含义可能改变时原样返回。

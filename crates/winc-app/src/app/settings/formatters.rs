@@ -216,14 +216,22 @@ impl App {
         let Some(proxy) = self.link.proxy.clone().filter(|_| !unknown.is_empty()) else {
             return;
         };
-        self.settings.probing = true;
-        let formatter = formatter.clone();
-        std::thread::spawn(move || {
-            for plan in &unknown {
-                let _ = formatter.resolve(plan);
-            }
-            let _ = proxy.send_event(crate::app::UserEvent::FormatterReady);
-        });
+        #[cfg(target_arch = "wasm32")]
+        {
+            let _ = unknown;
+            return;
+        }
+        #[cfg(not(target_arch = "wasm32"))]
+        {
+            self.settings.probing = true;
+            let formatter = formatter.clone();
+            std::thread::spawn(move || {
+                for plan in &unknown {
+                    let _ = formatter.resolve(plan);
+                }
+                let _ = proxy.send_event(crate::app::UserEvent::FormatterReady);
+            });
+        }
     }
 
     /// 把应列出的新语言补到格式化页的列表中。

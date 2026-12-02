@@ -100,6 +100,15 @@ pub fn save(
         let connection = remote::connection(&at.target)?;
         return connection.save(&at.path, options.bom, options.in_memory, write);
     }
+    #[cfg(target_arch = "wasm32")]
+    {
+        let mut buf = Vec::new();
+        if options.bom {
+            buf.extend_from_slice(&UTF8_BOM);
+        }
+        write(&mut buf)?;
+        return Ok(crate::memfs::save(path, buf)?);
+    }
     // 符号链接写入其指向的文件，不替换链接本身。调用方已把能解析的路径换成了真实路径；到这里
     // 仍是符号链接的，指向的文件尚不存在，在它指向的位置新建。
     let linked = link_target(path);

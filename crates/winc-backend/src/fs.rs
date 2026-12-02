@@ -196,7 +196,12 @@ impl From<&std::fs::Metadata> for Metadata {
 pub fn metadata(path: impl AsRef<Path>) -> io::Result<Metadata> {
     let path = path.as_ref();
     match locate(path) {
-        None => std::fs::metadata(path).map(|m| Metadata::from(&m)),
+        None => {
+            #[cfg(target_arch = "wasm32")]
+            return crate::memfs::metadata(path);
+            #[cfg(not(target_arch = "wasm32"))]
+            std::fs::metadata(path).map(|m| Metadata::from(&m))
+        }
         Some(at) => remote::connection(&at.target)?.metadata(&at.path, true),
     }
 }
@@ -209,7 +214,12 @@ pub fn metadata(path: impl AsRef<Path>) -> io::Result<Metadata> {
 pub fn symlink_metadata(path: impl AsRef<Path>) -> io::Result<Metadata> {
     let path = path.as_ref();
     match locate(path) {
-        None => std::fs::symlink_metadata(path).map(|m| Metadata::from(&m)),
+        None => {
+            #[cfg(target_arch = "wasm32")]
+            return crate::memfs::metadata(path);
+            #[cfg(not(target_arch = "wasm32"))]
+            std::fs::symlink_metadata(path).map(|m| Metadata::from(&m))
+        }
         Some(at) => remote::connection(&at.target)?.metadata(&at.path, false),
     }
 }
@@ -228,6 +238,9 @@ pub fn metadata_many<P: AsRef<Path>>(paths: &[P]) -> Vec<io::Result<Metadata>> {
         let path = path.as_ref();
         match locate(path) {
             None => {
+                #[cfg(target_arch = "wasm32")]
+                let found = crate::memfs::metadata(path);
+                #[cfg(not(target_arch = "wasm32"))]
                 let found = std::fs::metadata(path).map(|m| Metadata::from(&m));
                 results.push(Some(found));
             }
@@ -306,7 +319,12 @@ pub fn exists(path: impl AsRef<Path>) -> bool {
 pub fn read(path: impl AsRef<Path>) -> io::Result<Vec<u8>> {
     let path = path.as_ref();
     match locate(path) {
-        None => std::fs::read(path),
+        None => {
+            #[cfg(target_arch = "wasm32")]
+            return crate::memfs::read(path);
+            #[cfg(not(target_arch = "wasm32"))]
+            std::fs::read(path)
+        }
         Some(at) => remote::connection(&at.target)?.read(&at.path),
     }
 }
@@ -321,19 +339,24 @@ pub fn read(path: impl AsRef<Path>) -> io::Result<Vec<u8>> {
 /// 与 `std::fs::File` 的打开、定位和读取相同；`path` 是虚拟路径时还有连接的错误，见本模块的
 /// 说明。
 pub fn read_range(path: impl AsRef<Path>, offset: u64, len: u32) -> io::Result<(Vec<u8>, bool)> {
-    use std::io::{Read, Seek};
     let path = path.as_ref();
     let len = len.min(remote::MAX_READ);
     if let Some(at) = locate(path) {
         return remote::connection(&at.target)?.read_range(&at.path, offset, len);
     }
-    let mut file = std::fs::File::open(path)?;
-    file.seek(io::SeekFrom::Start(offset))?;
-    let mut data = Vec::new();
-    file.by_ref().take(u64::from(len)).read_to_end(&mut data)?;
-    // 读到的不足所要的长度：已到末尾。正好读满时再看后面还有没有。
-    let end = data.len() < len as usize || file.read(&mut [0])? == 0;
-    Ok((data, end))
+    #[cfg(target_arch = "wasm32")]
+    return crate::memfs::read_range(path, offset, len);
+    #[cfg(not(target_arch = "wasm32"))]
+    {
+        use std::io::{Read, Seek};
+        let mut file = std::fs::File::open(path)?;
+        file.seek(io::SeekFrom::Start(offset))?;
+        let mut data = Vec::new();
+        file.by_ref().take(u64::from(len)).read_to_end(&mut data)?;
+        // 读到的不足所要的长度：已到末尾。正好读满时再看后面还有没有。
+        let end = data.len() < len as usize || file.read(&mut [0])? == 0;
+        Ok((data, end))
+    }
 }
 
 /// 读取 `path` 的全部内容并按 UTF-8 解码。
@@ -344,7 +367,15 @@ pub fn read_range(path: impl AsRef<Path>, offset: u64, len: u32) -> io::Result<(
 pub fn read_to_string(path: impl AsRef<Path>) -> io::Result<String> {
     let path = path.as_ref();
     match locate(path) {
-        None => std::fs::read_to_string(path),
+        None => {
+            #[cfg(target_arch = "wasm32")]
+            {
+                let bytes = crate::memfs::read(path)?;
+                return String::from_utf8(bytes).map_err(|_| io::ErrorKind::InvalidData.into());
+            }
+            #[cfg(not(target_arch = "wasm32"))]
+            std::fs::read_to_string(path)
+        }
         Some(at) => {
             let bytes = remote::connection(&at.target)?.read(&at.path)?;
             String::from_utf8(bytes).map_err(|_| io::ErrorKind::InvalidData.into())

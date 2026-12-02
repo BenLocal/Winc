@@ -3565,9 +3565,11 @@ dependencies = [
 name = "winc-web"
 version = "0.0.0"
 dependencies = [
+ "js-sys",
  "wasm-bindgen",
  "web-sys",
  "winc-app",
+ "winc-backend",
 ]
 
 [[package]]

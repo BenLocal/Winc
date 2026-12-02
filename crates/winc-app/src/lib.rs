@@ -82,8 +82,80 @@ pub(crate) use std::time::{Instant, SystemTime, UNIX_EPOCH};
 #[cfg(target_arch = "wasm32")]
 pub(crate) use web_time::{Instant, SystemTime, UNIX_EPOCH};
 
+/// 浏览器（WASM）与前端 JS 之间的桥接：文件/目录选择器、剪贴板写入通知。
+#[cfg(target_arch = "wasm32")]
+pub mod web_bridge {
+    use std::collections::HashMap;
+    use std::path::PathBuf;
+    use std::sync::atomic::{AtomicU64, Ordering};
+    use std::sync::{Mutex, OnceLock};
+
+    use crate::app::{Pick, UserEvent};
+    use crate::winc::WindowProxy;
+
+    type PickFn = Box<dyn Fn(u64, &str) + Send>;
+    type CopyFn = Box<dyn Fn(&str) + Send>;
+
+    static NEXT_ID: AtomicU64 = AtomicU64::new(1);
+    static PENDING: OnceLock<Mutex<HashMap<u64, (WindowProxy, Pick)>>> = OnceLock::new();
+    static PICKER: OnceLock<Mutex<Option<PickFn>>> = OnceLock::new();
+    static COPY_HOOK: OnceLock<Mutex<Option<CopyFn>>> = OnceLock::new();
+
+    /// 注册浏览器文件/目录选择回调（参数为请求号与模式 `"folder"` / `"file"` / `"save"`）。
+    pub fn set_picker(cb: impl Fn(u64, &str) + Send + 'static) {
+        let slot = PICKER.get_or_init(|| Mutex::new(None));
+        *slot.lock().unwrap_or_else(|e| e.into_inner()) = Some(Box::new(cb));
+    }
+
+    /// 注册浏览器剪贴板写入回调。
+    pub fn set_copy_hook(cb: impl Fn(&str) + Send + 'static) {
+        let slot = COPY_HOOK.get_or_init(|| Mutex::new(None));
+        *slot.lock().unwrap_or_else(|e| e.into_inner()) = Some(Box::new(cb));
+    }
+
+    /// 前端完成选择并挂载文件到 `winc_backend::memfs` 后调用，把结果送回 Winc 事件循环。
+    pub fn complete_pick(id: u64, path: Option<String>) {
+        let pending = PENDING.get_or_init(|| Mutex::new(HashMap::new()));
+        let entry = pending
+            .lock()
+            .unwrap_or_else(|e| e.into_inner())
+            .remove(&id);
+        if let Some((proxy, kind)) = entry {
+            let _ = proxy.send_event(UserEvent::Picked(kind, path.map(PathBuf::from)));
+        }
+    }
+
+    pub(crate) fn request_pick(proxy: WindowProxy, kind: Pick, mode: &str) -> bool {
+        let Some(slot) = PICKER.get() else {
+            return false;
+        };
+        let guard = slot.lock().unwrap_or_else(|e| e.into_inner());
+        let Some(cb) = guard.as_ref() else {
+            return false;
+        };
+        let id = NEXT_ID.fetch_add(1, Ordering::Relaxed);
+        let pending = PENDING.get_or_init(|| Mutex::new(HashMap::new()));
+        pending
+            .lock()
+            .unwrap_or_else(|e| e.into_inner())
+            .insert(id, (proxy, kind));
+        cb(id, mode);
+        true
+    }
+
+    pub(crate) fn notify_copy(text: &str) {
+        if let Some(slot) = COPY_HOOK.get()
+            && let Some(cb) = slot.lock().unwrap_or_else(|e| e.into_inner()).as_ref()
+        {
+            cb(text);
+        }
+    }
+}
+
 /// 浏览器（WASM）入口：使用外部传入的内存字体启动 Winc 并通过 `winit` 的 `spawn_app`
 /// 挂载到页面 `<canvas id="winc-canvas">`（不存在时自动追加到 `document.body`）。
+///
+/// 传入 `initial_folder` 时启动即打开该目录（须已挂载到 `winc_backend::memfs`）。
 ///
 /// # Errors
 ///
@@ -92,7 +164,7 @@ pub(crate) use web_time::{Instant, SystemTime, UNIX_EPOCH};
 pub fn run_web(
     ui_fonts: Vec<&'static [u8]>,
     mono_fonts: Vec<&'static [u8]>,
-    initial_text: Option<&str>,
+    initial_folder: Option<&str>,
 ) -> Result<(), String> {
     use cpui_render::{FontSet, FontSpec, FontSystem};
     use winit::platform::web::EventLoopExtWebSys;
@@ -108,25 +180,25 @@ pub fn run_web(
 
     let themes = Arc::new(theme::Themes::built_in());
     let mut editor = Editor::default();
-    let index = editor.new_untitled();
-    editor.active = Some(index);
-    if let Some(doc) = editor.documents.get_mut(index) {
-        doc.set_language("welcome.rs");
+    if let Some(folder) = initial_folder
+        && !folder.is_empty()
+    {
+        let _ = editor.open_folder(Path::new(folder));
     }
 
     let event_loop = EventLoop::<Envelope>::with_user_event()
         .build()
         .map_err(|e| format!("EventLoop build failed: {e}"))?;
 
-    let mut winc = Winc::new(Some(event_loop.create_proxy()), None);
+    let template = Some(winc::Template {
+        config_path: None,
+        state_path: None,
+        backup_root: None,
+        themes: Arc::clone(&themes),
+    });
+    let mut winc = Winc::new(Some(event_loop.create_proxy()), template);
     let (key, proxy) = winc.reserve();
-    let mut app = App::new(editor, proxy, bench::Bench::off(), config, fonts, themes);
-    if let Some(sample) = initial_text {
-        app.run(winc_editor::Command::Insert(sample.to_owned()));
-        if let Some(doc) = app.editor.documents.get_mut(index) {
-            doc.selection = winc_core::Selection::point(0);
-        }
-    }
+    let app = App::new(editor, proxy, bench::Bench::off(), config, fonts, themes);
     winc.add(key, app);
 
     event_loop.spawn_app(winc);
