@@ -10,6 +10,12 @@ preview-mode-preview = Preview
 ## Reasons an image can’t be opened or decoded
 
 preview-image-format-unsupported = Unsupported image format
+preview-video-play = Play
+preview-video-pause = Pause
+preview-video-loading = Opening video…
+preview-video-mpv-missing = The libmpv runtime is unavailable. Install libmpv and retry, or open the video in your system player.
+preview-video-mpv-init = The libmpv player could not start or has exited
+preview-video-file-missing = Cannot read the local video file
 preview-image-not-regular-file = Not a regular file
 preview-image-too-large = Image is too large
 preview-image-decode-failed = Can’t decode image ({ $error })

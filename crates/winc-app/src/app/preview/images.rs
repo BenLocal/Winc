@@ -165,6 +165,7 @@ impl App {
 
     /// 当前标签的图片尚未加载时，提交后台加载任务；每次绘制前调用。
     pub(crate) fn advance_images(&mut self) {
+        self.advance_video();
         self.release_hidden_pictures();
         self.advance_previews();
     }

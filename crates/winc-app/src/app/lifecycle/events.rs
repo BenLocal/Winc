@@ -825,6 +825,7 @@ impl App {
             UserEvent::ReopenEncoding(id, encoding) => self.reopen_with_encoding(id, encoding),
             UserEvent::ShowHex(id) => self.show_hex_now(id),
             UserEvent::ImageReady => self.poll_images(),
+            UserEvent::VideoReady => self.video_ready(),
             UserEvent::Terminal => self.poll_terminal(),
         }
     }

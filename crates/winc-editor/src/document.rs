@@ -255,6 +255,8 @@ pub enum Unsupported {
     Epub,
     /// PDF：编辑区逐页显示，由界面读取和渲染。
     Pdf,
+    /// 视频：在编辑区用播放器打开。
+    Video,
     /// 二进制文件或不支持的文本编码，值为文件大小（字节）。
     Binary(u64),
     /// 文件超过 `OPEN_LIMIT`，值为文件大小（字节）。
@@ -292,6 +294,7 @@ impl std::fmt::Display for Unsupported {
             Unsupported::Docx => f.write_str(t!("editor-unsupported-docx")),
             Unsupported::Epub => f.write_str(t!("editor-unsupported-epub")),
             Unsupported::Pdf => f.write_str(t!("editor-unsupported-pdf")),
+            Unsupported::Video => f.write_str(t!("editor-unsupported-video")),
             Unsupported::Binary(size) => {
                 f.write_str(&t!("editor-unsupported-binary", size = size_text(*size)))
             }

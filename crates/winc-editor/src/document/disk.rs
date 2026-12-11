@@ -203,6 +203,8 @@ enum OpenedContent {
     Epub(Option<Stamp>),
     /// PDF：只有修改时间，读取和渲染另外做。
     Pdf(Option<Stamp>),
+    /// 视频：只有修改时间，播放器按路径打开。
+    Video(Option<Stamp>),
     /// 十六进制视图：打开的文件，字节按需读取。
     Hex(Box<crate::hex::HexView>),
     /// 文本，或者打不开的原因。
@@ -547,6 +549,7 @@ impl Document {
                     | Unsupported::Docx
                     | Unsupported::Epub
                     | Unsupported::Pdf
+                    | Unsupported::Video
             )
         ) {
             let mtime = metadata.and_then(|m| m.modified);
@@ -883,6 +886,8 @@ impl Document {
                 OpenedContent::Epub(mtime())
             } else if !as_text && winc_preview::pdf::is_pdf(path) {
                 OpenedContent::Pdf(mtime())
+            } else if !as_text && winc_preview::video::is_video(path) {
+                OpenedContent::Video(mtime())
             } else {
                 let loaded = load_chosen(path, encoding, as_text, Encoding::Utf8, progress);
                 OpenedContent::Text(loaded)
@@ -926,6 +931,11 @@ impl Document {
             OpenedContent::Pdf(mtime) => {
                 document.readonly = true;
                 document.unsupported = Some(Unsupported::Pdf);
+                document.disk_mtime = mtime;
+            }
+            OpenedContent::Video(mtime) => {
+                document.readonly = true;
+                document.unsupported = Some(Unsupported::Video);
                 document.disk_mtime = mtime;
             }
             OpenedContent::Hex(view) => {

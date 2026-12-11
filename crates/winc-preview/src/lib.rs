@@ -20,5 +20,6 @@ pub mod pdf;
 pub mod svg;
 pub mod synctex;
 pub mod table;
+pub mod video;
 pub mod xml;
 mod zip;

@@ -42,6 +42,8 @@ pub enum PlaceholderAction {
     Retry,
     /// 用系统默认应用打开。
     OpenWithDefaultApp,
+    /// 在当前标签内播放视频。
+    PlayVideo,
     /// 在系统文件管理器中显示。
     Reveal,
     /// SVG 预览无法绘制时切回源代码。
@@ -497,6 +499,7 @@ impl App {
                 }
             }
             PlaceholderAction::OpenWithDefaultApp => self.open_with_default_app(&path),
+            PlaceholderAction::PlayVideo => self.play_video(),
             PlaceholderAction::Reveal => self.reveal_in_file_manager(&path),
             PlaceholderAction::OpenInBrowser => {}
         }

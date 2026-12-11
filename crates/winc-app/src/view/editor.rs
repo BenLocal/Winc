@@ -123,6 +123,43 @@ fn draw_surface(app: &mut App, frame: &mut Frame<'_>) -> Option<usize> {
         return None;
     };
 
+    if app.editor.documents[index].unsupported == Some(Unsupported::Video) {
+        use PlaceholderAction::*;
+        let doc = &app.editor.documents[index];
+        let area = app.layout.editor;
+        let video = app
+            .preview
+            .video
+            .as_ref()
+            .filter(|video| video.matches(doc.id, doc.revision));
+        let state = video.map(|video| {
+            video.with_playback(|state| super::preview::video::draw(app, frame, area, state))
+        });
+        match state {
+            Some(Ok(true)) => {}
+            Some(Ok(false)) => draw_waiting(app, frame, area, t!("preview-video-loading")),
+            Some(Err(reason)) => draw_placeholder(
+                app,
+                frame,
+                t!("editor-preview-failed", reason = reason),
+                &[
+                    (PlayVideo, t!("editor-retry")),
+                    (OpenWithDefaultApp, t!("common-open-with-default-app")),
+                ],
+            ),
+            None => draw_placeholder(
+                app,
+                frame,
+                t!("editor-unsupported-video").to_owned(),
+                &[
+                    (PlayVideo, t!("preview-video-play")),
+                    (OpenWithDefaultApp, t!("common-open-with-default-app")),
+                ],
+            ),
+        }
+        return None;
+    }
+
     match app.editor.documents[index].picture.clone() {
         Some(PictureState::Ready(picture)) => {
             let id = app.editor.documents[index].id;
@@ -303,6 +340,7 @@ fn draw_surface(app: &mut App, frame: &mut Frame<'_>) -> Option<usize> {
             | Unsupported::Workbook
             | Unsupported::Docx
             | Unsupported::Epub
+            | Unsupported::Video
             | Unsupported::Pdf => &[
                 (Retry, t!("editor-retry")),
                 (Reveal, system::reveal_label()),

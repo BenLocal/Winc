@@ -341,6 +341,29 @@ fn saving_as_forgets_the_spelling_a_file_was_opened_through() {
 }
 
 #[test]
+fn video_files_open_in_read_only_preview_tabs() {
+    let dir = crate::test_util::scratch("video-tab");
+    let path = dir.join("clip.MP4");
+    std::fs::write(&path, [1u8, 0, 2]).unwrap();
+
+    let mut editor = Editor::default();
+    let index = editor.open(&path);
+    let doc = &mut editor.documents[index];
+    assert_eq!(doc.unsupported, Some(Unsupported::Video));
+    assert!(doc.readonly);
+    assert!(doc.save().is_err());
+    let id = doc.id;
+
+    assert!(editor.reopen(index, true) && editor.load(index));
+    let doc = &editor.documents[index];
+    assert_eq!(doc.id, id);
+    assert_eq!(doc.unsupported, None);
+    assert_eq!(doc.encoding, Encoding::Binary);
+
+    std::fs::remove_dir_all(dir).unwrap();
+}
+
+#[test]
 fn unopenable_files_get_a_placeholder_tab() {
     let dir = crate::test_util::scratch("placeholder");
     let binary = dir.join("a.bin");

@@ -10,6 +10,12 @@ preview-mode-preview = 预览
 ## 图片无法打开或解码的原因
 
 preview-image-format-unsupported = 不支持的图片格式
+preview-video-play = 播放
+preview-video-pause = 暂停
+preview-video-loading = 正在打开视频…
+preview-video-mpv-missing = 找不到 libmpv 运行库。安装 libmpv 后重试，或使用系统播放器。
+preview-video-mpv-init = libmpv 播放器未能启动或已退出
+preview-video-file-missing = 无法读取本地视频文件
 preview-image-not-regular-file = 不是普通文件
 preview-image-too-large = 图片过大
 preview-image-decode-failed = 无法解码图片（{ $error }）

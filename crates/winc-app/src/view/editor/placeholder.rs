@@ -55,7 +55,9 @@ fn draw_page(
     let local_only = |action: PlaceholderAction| {
         matches!(
             action,
-            PlaceholderAction::OpenWithDefaultApp | PlaceholderAction::Reveal
+            PlaceholderAction::OpenWithDefaultApp
+                | PlaceholderAction::PlayVideo
+                | PlaceholderAction::Reveal
         )
     };
     let kept: Vec<(PlaceholderAction, &str)> = (actions.iter().copied())
