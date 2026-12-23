@@ -57,6 +57,8 @@ pub enum FileGlyph {
     Letters(&'static str),
     /// Java：一杯冒着热气的咖啡。
     Java,
+    /// Zig：一道闪电。
+    Zig,
     /// 项目文件（`.winc-project` 及其他编辑器的项目文件）：叠放的目录。
     Project,
     /// 未识别的类型：空白的纸。
@@ -67,7 +69,7 @@ impl FileGlyph {
     /// 全部记号（包括 `file_kind` 用到的每一个缩写）：目录菜单按它预先画好每种图标，漏掉的记号
     /// 在菜单里没有图标。
     #[cfg_attr(not(target_os = "macos"), allow(dead_code))]
-    pub const ALL: [FileGlyph; 38] = [
+    pub const ALL: [FileGlyph; 39] = [
         FileGlyph::Code,
         FileGlyph::Text,
         FileGlyph::Data,
@@ -104,6 +106,7 @@ impl FileGlyph {
         FileGlyph::Letters("SW"),
         FileGlyph::Letters("TEX"),
         FileGlyph::Java,
+        FileGlyph::Zig,
         FileGlyph::Project,
         FileGlyph::Plain,
     ];
@@ -127,6 +130,7 @@ const GIT: [u32; 2] = [0xF0806A, 0xC4442E];
 const TOML: [u32; 2] = [0xD89A6A, 0x9A5A25];
 const NPM: [u32; 2] = [0xE57373, 0xC03A3A];
 const RUST: [u32; 2] = [0xE79A6C, 0xB4551E];
+const ZIG: [u32; 2] = [0xF7A41D, 0xF7A41D];
 const GO: [u32; 2] = [0x6CC4DC, 0x1C7F99];
 const REACT: [u32; 2] = [0x61D0EC, 0x0E8AA8];
 const PYTHON: [u32; 2] = [0x6CA6E0, 0x2F6FB0];
@@ -342,7 +346,8 @@ fn by_extension(ext: &str) -> Option<(FileGlyph, [u32; 2])> {
         "ex" | "exs" | "heex" | "erl" | "hrl" | "gleam" => (Code, PURPLE),
         "hs" | "lhs" | "elm" | "purs" | "ml" | "mli" | "re" | "res" => (Code, PURPLE),
         "clj" | "cljs" | "cljc" | "edn" | "lisp" | "el" | "scm" | "rkt" => (Code, GREEN),
-        "zig" | "jai" | "nim" | "odin" | "d" | "di" | "cj" => (Code, YELLOW),
+        "zig" => (Zig, ZIG),
+        "jai" | "nim" | "odin" | "d" | "di" | "cj" => (Code, YELLOW),
         "pl" | "pm" | "tcl" | "awk" | "sed" => (Code, BLUE),
         "proto" | "thrift" | "capnp" | "fbs" => (Code, TEAL),
         "tf" | "tfvars" | "hcl" | "nix" | "dhall" | "bicep" => (Code, PURPLE),

@@ -156,6 +156,7 @@ pub fn file(frame: &mut Frame<'_>, (x, y): (f32, f32), glyph: FileGlyph, color: 
         FileGlyph::Table => (Icon::Table, (cx, cy), mark),
         FileGlyph::Database => (Icon::Database, (cx, cy), mark),
         FileGlyph::Java => (Icon::Coffee, (cx, cy), mark),
+        FileGlyph::Zig => (Icon::Zap, (cx, cy), fit(12.0, 19.0)),
         FileGlyph::Project => (Icon::Folders, (cx, cy + 0.4), 13.2),
         FileGlyph::Plain => (Icon::File, (cx, cy), page),
     };
